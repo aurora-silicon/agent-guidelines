@@ -60,7 +60,8 @@ Every round trip costs the author a day.
 5. **Finish stalled work.** If the author is silent for 2 days after your FINISH, finish it on top of their commits (their authorship stays), or close it with thanks and the reason.
 6. **Land the parent first.** When a PR is stacked on another open PR, "parent still open" is not a blocker for its author to fix. It is a merge for us to do. Merge the parent as soon as its gates hold. Then merge `main` into the child the same day, so its diff shrinks back to its own commits. Never let a child carry two versions of a parent's commits, or a pile of merges of `main`, for days while the review bot repeats the same HOLD. If the parent can't land, the child's author is not the one to unblock it: say who is.
 7. **Never close and reopen a PR to re-run CI.** Use `gh run rerun --failed` or `gh pr update-branch`.
-8. **The bot is a helper, not a gate.** A wrong label never blocks a merge. Fix the body, set `hw-row-ok`, or merge on the policy, then report the bug in [`aurora-silicon/.github`](https://github.com/aurora-silicon/.github/issues).
+8. **Answer a review with less code, not more.** Neither a review bot's ask nor a reviewer's suspicion is a reason to add code. Add code only for a failure someone showed (a run, a row, a `file:line` with the input). When CI breaks after a review round, fix that break and nothing else. If a PR has grown well past its first tested version, cut it back to the last version that passed on hardware, plus the shown fixes, and drop the rest with revert commits on top.
+9. **The bot is a helper, not a gate.** A wrong label never blocks a merge. Fix the body, set `hw-row-ok`, or merge on the policy, then report the bug in [`aurora-silicon/.github`](https://github.com/aurora-silicon/.github/issues).
 
 ## Write for people
 
