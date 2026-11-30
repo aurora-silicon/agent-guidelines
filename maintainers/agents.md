@@ -26,7 +26,7 @@
 ## Your own output
 
 - Open a PR only when it is built and tested at its head.
-- Put related changes to one repo in one PR.
+- One topic per PR. Don't grow an open PR to answer a review wish or a related problem; open the next PR.
 - Close your superseded PRs at once, with a link to what replaced them.
 - Public text follows the [maintainer guide](README.md#write-for-people).
 - Ask a human only for what only a human can do ([`AGENTS.md`](../AGENTS.md#defaults)).

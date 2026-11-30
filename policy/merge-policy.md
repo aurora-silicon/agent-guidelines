@@ -6,6 +6,8 @@ Kind: hard rules where marked, otherwise defaults. Roles: [`governance-and-roles
 
 Finished work goes into `main` quickly. It does not sit on side, backup or private branches waiting for polish.
 
+**The bar (Dj, 2026-11-30): it is better than before, and it doesn't break what was there before.** That is the whole test. A PR doesn't have to solve the whole problem, the related problems, or reach the best possible result. If the display now comes up where it didn't, that merges, even at less than the best resolution; the resolution is a new PR.
+
 ## 1. The rule
 
 A PR into a repository's default branch (`main`; `aurora-wip` on mesa until its cutover) is merged **as soon as** all three hold:
@@ -27,7 +29,15 @@ A blocking finding stops the merge until it is fixed:
 - a hard-rule break: tainted data, an agent trailer in a commit, a chip/board/firmware gate a hardware property could replace, a feature that needs a command-line or module parameter, a hardware-safety limit hardcoded instead of read from the machine (see the [pre-PR checklist](../pre-pr-checklist.md));
 - missing evidence: no hardware row, or a row that was not at the head.
 
-A finding blocks only when it can be shown: a failing run, a measured regression, or a code path that breaks (`file:line` and the input). A suspected risk is a question or a row request. Everything else (style, naming, a better structure, more tests) is a non-blocking comment. Say which kind each comment is. Nits never hold a merge.
+A finding blocks only when it can be shown: a failing run, a measured regression, or a code path that breaks (`file:line` and the input). A suspected risk is a question or a row request. Everything else (style, naming, a better structure, more tests) is a non-blocking comment.
+
+**Never a blocker:** something the PR doesn't claim to do. That covers:
+- a related problem it leaves as it was;
+- a better result than it reaches;
+- a case that was broken before and is still broken;
+- "while you're here, also…".
+
+Those go in a follow-up issue or PR, never into this one. Judge the PR against its own claim and against what was there before, nothing else. Say which kind each comment is. Nits never hold a merge.
 
 ## 3. Hardware rows
 
@@ -73,7 +83,7 @@ Rules:
 Since 2026-11-26 (Ryan's fast-track order). Open PRs that nobody finishes hide the work that is ready. These are defaults. The bot only flags; none of them blocks a merge.
 
 - **At most 5 open PRs per author or agent lane.** If you have more, finish or close yours before you open a new one. To go over the limit, give a one-line reason in the new PR (for example a stack that has to be reviewed in parts).
-- **One PR per feature.** Put related drafts into one PR, or one stack based on `main`, and list what is missing under **Not yet**. A diagnostic, an A/B arm or a disproven fix goes under the lab's traces, not into a PR.
+- **One topic per PR, kept small.** Don't grow an open PR to cover related problems or review wishes: open the next PR for those. List what is not covered under **Not yet**. A diagnostic, an A/B arm or a disproven fix goes under the lab's traces, not into a PR.
 - **Fix change requests the same day.** Push once, re-request the review and reply to each item.
 - **Drafts close only with proof:** the change is already in `main`, or another PR replaced it (show it with `git cherry`, a patch-id match or `git merge-tree` against `main`, and link the PR that landed it), or a linked review killed it. Never close a draft only because it is old. The branch stays so the PR can be reopened. A draft idle for more than 48 hours gets a flag from the readiness sweep, so its author can finish it, fold it into another PR or close it with proof.
 - **Outside contributors' PRs are reviewed first, oldest first.** If one conflicts with `main`, ask the author once and give them 24 hours. After that a maintainer merges `main` into the branch, says so on the PR, and merges it once the gate in section 1 holds.
