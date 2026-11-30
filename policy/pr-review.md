@@ -16,7 +16,7 @@ Verdict first, short, the rest folded. Whoever merges next should know from the 
 
 1. **One verdict** (hard rule):
    - **MERGE**: meets the merge policy now. Approve on GitHub.
-   - **FINISH, then merge**: right approach, needs the listed blockers fixed or a row added; after that it merges without a full re-review. Request changes (or comment if only a row is missing).
+   - **FINISH, then merge**: right approach, needs the listed blockers fixed or a row added; after that it merges without a full re-review. A maintainer reviewer fixes the blockers they can fix themselves (a follow-up commit on top, or a carrier PR) instead of handing them back ([maintainers](../maintainers/README.md#no-ping-pong)). Request changes only for what the author must decide (or comment if only a row is missing).
    - **HOLD**: blocked outside the PR (a dependency, a decision, hardware). Name it and who owns it; add the `hold` label.
    - **CLOSE (superseded by #NNN)**: replaced by another PR or commit.
 2. **At the head SHA** you reviewed (hard rule). A review of an older head does not count for a newer one; after new commits, re-check only what changed and your blockers ("1. fixed in abc1234"). **One round:** every blocker goes in the first review; a later pass adds a new one only for what the new commits or a new row show, or for a crash, data loss, or a safety or hard-rule problem you missed.
