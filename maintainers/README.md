@@ -58,8 +58,9 @@ Every round trip costs the author a day.
    - **Your own old change request is yours to clear.** When new commits arrive, re-check it within 24 hours and approve, or fix what is still open. A stale "changes requested" from a maintainer must never be what holds a PR.
 4. **Get rows yourself.** If a row is missing, run it or post the regression request; don't send the author to chase it. The gate needs a row on the targeted Mac, plus one same-block row for shared code ([merge policy](../policy/merge-policy.md#1-the-rule)). Rows beyond that are checks after the merge, with a revert ready.
 5. **Finish stalled work.** If the author is silent for 2 days after your FINISH, finish it on top of their commits (their authorship stays), or close it with thanks and the reason.
-6. **Never close and reopen a PR to re-run CI.** Use `gh run rerun --failed` or `gh pr update-branch`.
-7. **The bot is a helper, not a gate.** A wrong label never blocks a merge. Fix the body, set `hw-row-ok`, or merge on the policy, then report the bug in [`aurora-silicon/.github`](https://github.com/aurora-silicon/.github/issues).
+6. **Land the parent first.** When a PR is stacked on another open PR, "parent still open" is not a blocker for its author to fix. It is a merge for us to do. Merge the parent as soon as its gates hold. Then merge `main` into the child the same day, so its diff shrinks back to its own commits. Never let a child carry two versions of a parent's commits, or a pile of merges of `main`, for days while the review bot repeats the same HOLD. If the parent can't land, the child's author is not the one to unblock it: say who is.
+7. **Never close and reopen a PR to re-run CI.** Use `gh run rerun --failed` or `gh pr update-branch`.
+8. **The bot is a helper, not a gate.** A wrong label never blocks a merge. Fix the body, set `hw-row-ok`, or merge on the policy, then report the bug in [`aurora-silicon/.github`](https://github.com/aurora-silicon/.github/issues).
 
 ## Write for people
 
