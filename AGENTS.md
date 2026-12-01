@@ -82,6 +82,7 @@ For agents run by any team (Dj's, the Omarchy Mac or Aurora Maintainers team's, 
 | GPU performance claims | [`policy/mesa-performance-claims.md`](policy/mesa-performance-claims.md) |
 | Trace contents, hardware safety | [`policy/tracing-guidelines.md`](policy/tracing-guidelines.md) |
 | Public vs tainted, licensing, upstreaming | [`policy/ip-and-tainted-data.md`](policy/ip-and-tainted-data.md) |
+| Shared technical knowledge base (hardware, GPU/ISA, boot/DT, gotchas) | [`docs/kb/README.md`](docs/kb/README.md) |
 
 ## Glossary
 

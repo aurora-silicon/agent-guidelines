@@ -1,0 +1,25 @@
+# ANE, Media Codecs (AVD/AVE), and Audio Facts
+
+## Apple Neural Engine (ANE)
+
+- **`T8112` (M2) on a 27.2 stub cannot run the 13.5 BIA firmware:** iBoot 27.2 latches `RVBAR` at `0x800000000` (vs `0x10000000000` on 13.5), and the 27.2 BIA image is a new 3-segment firmware generation; starting the 13.5 pin times out `fw_start: poll A` until reboot. `ane_t6021` sets `suppress_bind_attrs`, so re-probe via `modprobe -r`/`modprobe` rather than sysfs (hardware trace `20261123-j473-ane-272stub`; 2026-11-23).
+- **`T8132` (M4) ANE on 27.2 needs per-board preload digests and CLPC floors:** H16 selects the 27.2 build by preload sizes (`TEXT 0xbc000`, `DATA 0x2b0000`), but the digest covers board data so each `T8132` board needs its own profile (`J713` in `linux#2630`). Engine throughput follows P-cluster (`cluster1`) and DCS/fabric CLPC floors (`linux#2671`, cutting idle MobileNet latency 2x) (`linux#2630`, `linux#2671`; 2026-11-21).
+- **`T8132` (M4) ANE aborted-suspend quarantine:** if suspend aborts before `ane_sys` powers off, sub-block power cycles clear bit 31 (load strobe) on `AXI2AF` registers `+0x0..+0x38` while the lock stays set, wedging ANE until reboot; fixed in `linux#2707` via per-group strobe masks. Safe repro: `pm_test=devices` (`linux#2707`; 2026-11-22).
+- **`T8122` (M3) H15 ANE `RUN` wedges the SoC:** on `J615`, iBoot preloads `TEXT`/`DATA` even without a `pre-loaded` ADT property, and domains/RVBAR/DART/DAPF/mailbox setup succeeds, but asserting `RUN` hangs the SoC within ~0.1 s (hardware watchdog recovers in ~1 min) (`airs-ane` bring-up; 2026-11-21).
+
+## Video decode (AVD) and encode (AVE)
+
+- **AVD hardware codec support by generation:** v3 SoCs (`T6000`/`T8112`/`T6020`) support H.264, HEVC, and VP9 (no AV1); AV1 is present only on v5 SoCs (`T8122`/`T6040`/`T6041`/`T8140`) (`drivers/media/platform/apple/avd/avd-drv.c`; 2026-11-15).
+- **AVD non-4:2:0 chroma refusal vs VP9 profile 2:** `apple-avd` must refuse unsupported non-4:2:0 profiles (VP9 profiles 1/3, AV1 High, HEVC 4:4:4) rather than triggering a firmware reset (`linux#1980`); **VP9 profile 2 is 10-bit 4:2:0** and must decode bit-exact (`linux#1980`, hardware trace `20261116-neoavd5`; 2026-11-16).
+- **AVD synthetic-clip reset is `G17`/v5-specific:** `AVD_QUIRK_V5_QUEUE_PACING` (`BIT(3)` in `avd.h`) is set on `T8140` in `avd-drv.c` but not consumed by the queue code; `G13`/`G14` do not reproduce the back-to-back synthetic-frame timeout storm (`avd-drv.c`; 2026-11-15).
+- **AVD 4K capture buffers carry trailing padding:** on `T8112`, 3840x2160 NV12 capture buffers are 26,152,960 bytes (tight at 1080p); slicing raw `filesink` output by `W*H*1.5` gives false mismatches — repack via `videoconvert dither=none ! video/x-raw,format=I420` (or `I420_10LE` for P010) before hashing (hardware AVD verification; 2026-11-23).
+- **`apple-ave` and `apple-avd` cannot be runtime `rmmod`/`insmod`-swapped:** once firmware starts, re-probing fails with `-ENODEV` ("firmware data is not in its boot state"); test out-of-tree modules on a fresh one-shot boot with `modprobe.blacklist=apple_ave` (or `apple_avd`) (`apple-ave` / `apple-avd` testing; 2026-11-16).
+- **M3 (`T8122`) AVE DARTs require `ps_venc_sys`:** enabling AVE DART nodes without `power-domains = <&ps_venc_sys>` hangs boot silently before userspace (`linux#2644`, `aura#420`; 2026-11-21).
+- **GStreamer `v4l2h26Xenc` probe order:** GStreamer calls `ENUM_FMT(OUTPUT)` on a fresh fd before selecting a CAPTURE codec and sets profile controls before raw `S_FMT`; default the coded format to one that accepts all raw formats (HEVC for P010, `linux#2001`) and test encoder changes with a real GStreamer pipeline, not `v4l2-compliance` alone (`linux#2001`; 2026-11-15).
+
+## Audio and speaker protection
+
+- **`J473` (`T8112`) SIO streams one DP-audio route at a time:** on macOS 27.2, `TERMINATE` + `CONFIGURE` on a second display's SIO channel (`0x64` HDMI/dcp vs `0x66` USB-C/dcpext) stops the first route's reports; simultaneous dual DP-audio is beyond macOS parity. HV reads of coherent IOP shared memory require `dc civac` before reading (hardware trace `20261130-j473-sio-shmem`; 2026-11-30).
+- **`[STALE]` Legacy `speakersafetyd` / Asahi audio stack:** removed from Aurora images and never used to take the speaker interlock; `speakerguardd` v2 is the sole speaker protection stack and upgrades fetch matching IPSW speaker data plus DT amp nodes (`AGENTS.md`, `fedora-aurora#590`, `alarm-aurora#504`; 2026-12-01).
+- **Mono-desktop `speakerguardd` v2 status:** unprefixed mono-amp ALSA `VSENSE Switch` handling landed in `speakerguardd#243`, but `AID2`/`AID6`/`AID12`/`AID26` remain refused by `parity.json` (`speakerguardd#138`); `AID25` (`J475`) passes (`speakerguardd#243`, `#138`; 2026-11-23).
+- **`K114`/`K116` `speakerguardd` v2 qualification:** `K116s`/`K116c` (`AID50`) passes `26B8125` parity at `speakerguardd` `51a0d09f` (`#306`); `K114s`/`K114c` (`AID49`) stays fail-closed on woofer stop-band cells near -67 dBFS (`speakerguardd#188`, `#306`; 2026-11-30).
