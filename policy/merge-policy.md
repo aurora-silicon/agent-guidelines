@@ -72,8 +72,9 @@ Rules:
 
 Since 2026-11-26 (Ryan's fast-track order). Open PRs that nobody finishes hide the work that is ready. These are defaults. The bot only flags; none of them blocks a merge.
 
+- **Open PRs ready for review, not as drafts.** A finished change that builds opens ready for review even while hardware rows are still owed; list them under **Not yet** (section 3 says how to request them). Drafts are for unfinished code only and are skipped by reviewers and the readiness bot. If you have a draft whose code is done, mark it ready now.
 - **At most 5 open PRs per author or agent lane.** If you have more, finish or close yours before you open a new one. To go over the limit, give a one-line reason in the new PR (for example a stack that has to be reviewed in parts).
-- **One PR per feature.** Put related drafts into one PR, or one stack based on `main`, and list what is missing under **Not yet**. A diagnostic, an A/B arm or a disproven fix goes under the lab's traces, not into a PR.
+- **One PR per feature.** Put related changes into one PR, or one stack based on `main`, and list what is missing under **Not yet**. A diagnostic, an A/B arm or a disproven fix goes under the lab's traces, not into a PR.
 - **Fix change requests the same day.** Push once, re-request the review and reply to each item.
 - **Drafts close only with proof:** the change is already in `main`, or another PR replaced it (show it with `git cherry`, a patch-id match or `git merge-tree` against `main`, and link the PR that landed it), or a linked review killed it. Never close a draft only because it is old. The branch stays so the PR can be reopened. A draft idle for more than 48 hours gets a flag from the readiness sweep, so its author can finish it, fold it into another PR or close it with proof.
 - **Outside contributors' PRs are reviewed first, oldest first.** If one conflicts with `main`, ask the author once and give them 24 hours. After that a maintainer merges `main` into the branch, says so on the PR, and merges it once the gate in section 1 holds.

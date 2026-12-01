@@ -2,7 +2,9 @@
 
 **Status: IN FORCE** (since 2026-11-21; aligned with the policies 2026-11-24). These are the checks Aurora Silicon's review agents apply to every PR. Anyone, human or agent, from any provider, may run them on a change before opening a PR.
 
-Each item is a hard rule unless it says "default". If your change fails one, fix the change, or say in the PR why it can't be done yet and keep the PR a draft.
+Each item is a hard rule unless it says "default". If your change fails one, fix the change.
+
+**Open the PR ready for review, not as a draft,** once the code is finished and builds. Hardware rows you can't run yourself (other Macs, peer boards) go under **Not yet** and are requested as described in [`policy/merge-policy.md`](policy/merge-policy.md) section 3; a missing row never makes a PR a draft. Reviewers and the readiness bot skip drafts, so a draft waits for nobody. Use a draft only while the code itself is unfinished, say in the PR what is left, and mark it ready as soon as it isn't.
 
 ## No model gating (hard)
 
