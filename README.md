@@ -59,6 +59,7 @@ The aim is to keep everyone in sync, not to stop innovation.
 | `maintainers/agents.md` | defaults | Agents doing maintainer work: one owner per item, coordinator and machine leads. |
 | `maintainers/daily-routine.md` | guide | The 15-minute daily routine on top of the readiness labels, with examples. |
 | `maintainers/onboarding.md` | guide | Day one for maintainers, with a starter review queue. |
+| `docs/kb/README.md` | reference | Shared technical knowledge base: GPU/ISA map, board codes, boot/DT facts, and subsystem gotchas. |
 | `tools/gh-access-apply.sh` | tool | Applies the access tiers and rulesets (Owners only). |
 
 ## Decided
