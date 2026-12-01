@@ -98,3 +98,9 @@
 - **Run SPTM-virt rows in place:** a relocated chainload leaves the locked RVBAR at the old base and the guest goes silent (hardware observation; 2026-11-24).
 - **Guest firmware must match the installed macOS build:** a build with no public IPSW blocks the guest until macOS is updated (hardware observation; 2026-11-30).
 - **The USB-C port controller keeps the previous OS's DP alt mode across a SoC reset:** aura now hands the guest its USB-C ports as at power-on (`aura#525`); a rare guest restart hang on `J473` is open in `aura#530` (`aura#525`, `aura#530`; 2026-11-25).
+
+## Installer (macOS side)
+
+- **Keep `CGFloat` out of `Any` in the Recovery app:** boxing a `CGFloat` into `Any`, or storing a `CGFloat` property in a class, pulls in `libswiftCoreFoundation` and breaks the 13.5-stub Recovery link check; use `Double` or `NSNumber`, and compare RELEASE builds from a clean `.build` (installer build observation; 2026-11-30).
+- **`UIScreenshotTests` works over ssh at the login window:** it renders installer screens offscreen; the Recovery snapshot script does not (it needs a console session) (installer test observation; 2026-11-30).
+- **The installer does not build on Linux:** CryptoKit is used in a build plugin, and macOS Screen Sharing started over ssh gives a black frame; run detection/decision rows with a `@testable` debug harness over ssh on macOS (installer test observation; 2026-11-22).
