@@ -13,6 +13,15 @@
 - **iBoot "needs to be reinstalled" screen:** repeated early boot failures trigger iBoot's reinstall fallback; plain VDM reboot loops back into it, whereas entering DFU or DebugUSB and then rebooting clears it (verify exact DFU vs DebugUSB behaviour per board) (boot-chain observation; 2026-11-30).
 - **Whole-disk macOS removal invariants:** each OS volume group keeps its own `/<uuid>/LocalPolicy/` in `iSCPreboot` (orphan directories after deleting macOS are harmless), and `/chosen/apfs-preboot-uuid` identifies the booted stub's group. Never remove macOS until the stub's recovery user is a finalized APFS VolumeOwner; once macOS is gone, system firmware (`asahi,system-fw-version`) stops advancing (`aurora-installer#185`; 2026-11-21).
 - **Linux SEP owner proof `0x41` status 5 on `T8112` is `xart_guard`, not a bad credential:** during `sks 0x41` owner proof and `pnon` LocalPolicy `begin`, the enclave rewrites a kind-4 xART session record; `apple-sep`'s level-1 `xart_guard` refuses it, returning status 5 / result 3 and latching private-key ops disabled until reboot. Check `dmesg` for `xART guard: refused to rewrite kind-4` before retrying; `scrd_ready()` must also run before owner proof (hardware trace `20261130-linux-owner-proof`; 2026-11-30).
+- **`update-m1n1` never writes `aura/stage2.bin`:** the kernel-install hook writes only `m1n1/boot.bin`, so kernel package updates do not replace a Mac's configured `aura/stage2.bin` (hardware observation on `J615` and `J713`; 2026-11-21).
+- **Packaged `update-m1n1` Stage 2 path:** where it is used (M1 Pro, M2 Air), `update-m1n1` builds `m1n1/boot.bin` from the pins in `/etc/sysconfig/update-m1n1` and `/etc/m1n1.conf`, arms it as a one-shot trial (`boot.bin.next`), and `aurora-stage2-commit.service` commits it after the next good boot (the old image is kept as `.prev`). It composes from the default kernel's dtb dir, so changing the default kernel re-stages Stage 2 by itself (hardware observation; 2026-11-22).
+- **Compare Stage 2 images by component, never by whole-file hash:** Python on macOS uses zlib-ng, so a gzip(U-Boot) composed on a Mac differs byte-wise from one composed elsewhere, and aura builds are not byte-reproducible across build hosts (two production boots differed in ~26 FDT lines, all reserved-memory addresses). Compare DT nodes and components (hardware observation; 2026-11-25).
+- **A running coprocessor's DT properties must be in the Stage 2 DTB:** the `J473` SEP failed to start until the Stage 2 DTB carried `aliases/sep` (`linux#2871`; 2026-11-23).
+- **Loader-owned buffers of a running IOP need `iommu-addresses`:** a boot stage that hands Linux a running IOP must describe every loader-owned buffer as a reserved-memory region with `iommu-addresses`, or the mapping vanishes at attach on legacy display DARTs (T8110 before v2.2, e.g. the `J473` HDMI DCP), whose locked L1 Linux rewrites (`aura#467`, `linux#2853`; 2026-11-23).
+- **`T8112` has no `FEAT_HCX`:** guard every `HCRX_EL2` access with `ID_AA64MMFR1_EL1.HCX` (`aura#489`; 2026-11-25).
+- **Measure firmware time (reset to kernel) from the counters:** `cntvct_el0 / cntfrq - CLOCK_BOOTTIME`, sampled at 10-20 s uptime (it drifts later). Measured ~9.4 s on an M2 Air and ~28.1 s on an M1 Pro, with a +/-0.4 s spread on the trial path (hardware observation; 2026-11-25).
+- **Check which stub a Mac runs before reading its results:** `/proc/device-tree/chosen/asahi,os-fw-version` shows 13.5 vs 27.2; on `T8112` the SIO protocol, DCP and GPU runtime differ between the two (hardware observation; 2026-11-25).
+- **Never run upstream `alx.sh` on an Aurora Mac:** it targets 13.5-only stubs (boot-chain observation; 2026-11-24).
 - **`[STALE]` Legacy branches, ESP paths, and Stage 2 padding:** `integration/aurora` and `aurora-wip` were retired for `main` (`policy/branching-and-releases.md`; 2026-11-24), new Aurora ESP paths use `/Aurora/` instead of `/Asahi/` or `/m1n1/` (`AGENTS.md`; 2026-11-19), and fixed `0x3d0000` Stage 2 padding broke at `aura#551` (`aura#551`; 2026-11-30).
 
 ## Devicetree, firmware stub, and build rules
@@ -24,3 +33,58 @@
 - **Avoid mixed `make olddefconfig Image modules` after `LOCALVERSION` edits:** combining them in one `make` invocation leaves built modules with stale `vermagic`; run `olddefconfig` separately and verify `modinfo -F vermagic` (kernel build observation; 2026-11-28).
 - **`CHECK_DTBS=y` and `dt_binding_check` require `dtschema` + `yamllint`:** without both on `PATH`, `make` aborts on `dt-doc-validate not found` and produces false 0-new-warning diffs (`apple-dt-check`; 2026-11-14).
 - **Package upgrades and kernel module rollback namespaces:** `pacman` skips equal-version rebuilds whose archive hash changed unless explicitly reinstalled, and overwriting a kernel using the same `/lib/modules/<release>` directory breaks rollback; keep distinct kernel release namespaces when testing candidate kernels (`linux#3673`; 2026-12-01).
+
+## Stage 2 trials (aura-try) and boot proof
+
+- **aura-try trial watchdog (178 s):** aura arms a 178 s primary watchdog on every trial boot and nothing feeds it before Linux; holding a trial at the GRUB menu longer resets the Mac and Stage 1 falls back to production, which looks exactly like "rebooted after Enter" (`aura` `src/wdt.h` `WDT_TRIAL_SECONDS`; 2026-11-25).
+- **Proof that a candidate Stage 1/2 ran:** the boot ring Linux receives names the candidate's aura version and `cmdline: aura-trial`. Negative rows leave no log; judge them by timing plus the next boot's "marker is spent" line (hardware observation; 2026-11-23).
+- **Trials that hang before journald flushes:** they leave no entry in `journalctl --list-boots`; an aura-try marker that is "spent" with an empty GRUB `next_entry` means Stage 2 and GRUB both ran. Bisect Stage 2 vs kernel by booting the new kernel with the previous Stage 2 (hardware observation; 2026-11-24).
+- **M2 Air boot timing baseline:** ~32 s for a normal boot, ~56-59 s for a self-reboot; 10 s vs 15 s delays cannot be told apart by timing (hardware observation; 2026-11-23).
+- **Stage 1 b10 strand risk:** on Stage 1 b10 (as on early MacBook Neo installs) a failed trial's next boot runs Stage 1's recovery window with no watchdog; only run trials there with someone at the power button (hardware observation; 2026-11-22).
+- **Remote Stage 1 tests chainload:** remote Stage 1 rows use the installed Stage 1 to chainload a candidate through the ESP aura-try marker; changing the iBoot-enrolled Stage 1 itself needs `kmutil` in 1TR with the owner at the power button (boot-chain observation; 2026-11-26).
+
+## U-Boot, GRUB, and kernel-install
+
+- **U-Boot work still lands on `aurora-wip`:** unlike `linux`, `aurora-silicon/u-boot` PRs target and merge into `aurora-wip` (e.g. `u-boot#79`, merged 2026-12-01), while the default branch `main` lags it by about 150 commits (`u-boot#74`, `u-boot#79`; 2026-12-01).
+- **GRUB draws on the U-Boot video console:** our distros run GRUB with `terminal_output console` (the U-Boot video console via EFI); QEMU `virt` + `bochs-display` + a distro `grubaa64` reproduces the console behaviour (`u-boot#74`; 2026-11-25).
+- **Hold GRUB for one boot:** on Fedora use `grub2-editenv - set menu_show_once_timeout=N` (GRUB clears it); on a trial boot keep the hold under ~2.5 min because of the trial watchdog (hardware observation; 2026-11-25).
+- **`grub2-editenv list` can omit `next_entry`:** read the env file rather than grepping for `next_entry=` (hardware observation; 2026-11-23).
+- **Asahi-era installs boot `custom.cfg`:** older M1 Pro / M2 installs boot a `/boot/grub2/custom.cfg` menuentry, not BLS; a kernel still listed in `set fallback=` blocks removal scripts (hardware observation; 2026-11-23).
+- **Test kernels: exclude `15-update-m1n1.install`:** pass an explicit `KERNEL_INSTALL_PLUGINS` list to both `kernel-install add` and `remove`; that plugin aborts on another kernel's missing DTB dir (no BLS entry gets written) and must never touch Stage 2 for a non-default kernel (hardware observation; 2026-11-23).
+- **Test kernels: exclude `51-dracut-rescue`:** on a tight `/boot` it fails with `ENOSPC` while copying a rescue image and leaves a half rescue entry and `tmp_saved_entry` behind (hardware observation; 2026-11-26).
+- **Test kernels: exclude `20-grub.install` and `99-grub-mkconfig.install`, and never run `grub2-mkconfig` "just to check":** they (even `grub2-mkconfig -o /tmp/x.cfg`) rewrite `/etc/kernel/cmdline` and the options of every BLS entry from `GRUB_CMDLINE_LINUX_DEFAULT`, silently changing the production command line. Diff a trial's `/proc/cmdline` against the intended one before claiming "default cmdline" (hardware observation; 2026-11-26).
+- **`10-devicetree` repoints `/boot/dtb` on add and on remove:** record `readlink /boot/dtb` before a trial and restore it exactly (it can be a dangling link) (hardware observation; 2026-11-23).
+- **BLS entry ids can differ from the machine-id:** seen on `J615` and `J700`; take the entry from `saved_entry`, not from `<machine-id>-<release>` (hardware observation; 2026-11-23).
+- **`/proc/cmdline` carries no `initrd=` under GRUB:** prove which module or initramfs booted another way, e.g. a symbol only it has in `/proc/kallsyms`, or the module's GNU build-id under `/sys/module/<m>/notes/` (hardware observation; 2026-11-23).
+
+## KIS debug console and VDM
+
+- **Stage 2 removes `chosen.stdout-path` on a non-debug boot:** U-Boot, GRUB and the kernel then print nothing on a KIS console (hardware observation; 2026-11-24).
+- **GRUB and U-Boot over KIS:** chainload the Mac's own Stage 2 with `chosen.stdout-path=<dockchannel-uart node path>`. The DTS `serial0` is the Samsung UART on M1-M4 laptops, so a serial-console flag alone leaves U-Boot on a UART nobody reads; `T8122` DTs have no dockchannel-uart node, so the path must be given explicitly (hardware observation; 2026-11-26).
+- **Upstream `kisd` works from Linux:** build it for aarch64; channel 1 is the aura UART, channel 0 is iBoot. A Linux bridge is proposed in `tuxvdmtool#8` (open), and proxyclient accepts a `kis-*` device path since `aura#532` (`aura#532`, `tuxvdmtool#8`; 2026-11-26).
+- **KIS on the M4 Air enumerates only on the DFU port:** on `J713` that is the frontmost USB-C port. After a reboot, wait for the old KIS device (`05ac:1881`) to drop before arming, or you read a stale device (hardware observation; 2026-11-26).
+- **Release Stage 1/2 builds give a KIS console only:** a proxy window needs a debug-USB-proxy Stage 1, and VDM resets do not open Stage 1's recovery window on 27.2 iBoot (hardware observation; 2026-11-26).
+- **aura looks for a KIS reader once, ~4 s into boot:** about 1 in 4 windows is missed. KIS upload ran ~130 KiB/s with 1 KiB chunks; 16 KiB chunks hung once (hardware observation; 2026-11-26).
+- **Send `tuxvdmtool reboot` and `debugusb` separately:** a single `reboot debugusb` call failed (M1 Pro to M3 Air); send `reboot`, then repeat `debugusb` until the KIS device appears. A failed VDM triggers HPM recovery on the sending Mac, which restarts every USB-C partner on it, including a power source (hardware observation; 2026-11-26).
+
+## Stub, startup disk, and in-place migration
+
+- **27.2 stub size vs older stubs:** macOS 27.2 stubs measured 1.80 GB (`J473`) and 1.88 GB (`J615`) used. Older installers made 2.5 GB stubs with the ESP directly behind, so a 27.2 stub cannot replace them in place without moving the ESP and resizing the APFS container in Recovery (hardware observation; `aurora-installer#238`, `#240` open; 2026-11-25).
+- **Moving the ESP does not disturb the boot chain:** copy, verify the sha, then one GPT write of the entry start that keeps the PARTUUID and FAT UUID; Stage 1, U-Boot, GRUB and fstab are unaffected (an M2 Air rebooted fine from a moved ESP) (hardware observation; 2026-11-25).
+- **A running recoveryOS holds its own Recovery image:** deleting that image frees nothing during the same visit (hardware observation; 2026-11-25).
+- **macOS upgrades can flip the startup disk:** an upgrade made Macintosh HD the persistent startup disk; after any macOS visit check `bless --getBoot`. From macOS only an owner can change it; from Linux use `asahi-bless` (hardware observation; 2026-11-24).
+- **`diskutil addPartition` renumbers GPT entries by position:** this shifts the Linux `nvme0n1pN` names (hardware observation on `J473`; 2026-11-24).
+- **Asahi to Aurora in place on Fedora:** swap `fedora-asahi-remix-release-identity-*` for `aurora-release` in one `dnf do --allowerasing` transaction (they conflict on `/usr/lib/os-release`), exclude boot-chain packages on every dnf call, and keep the zswap tmpfiles that `fedora-asahi-remix-scripts` owned. Aurora still needs Fedora's `asahi-scripts`, `dracut-asahi`, `asahi-fwupdate` and `python3-asahi_firmware` (hardware observation; 2026-11-23).
+
+## Rescue, locked root, and SELinux
+
+- **The Fedora root is locked in rescue:** dracut `rd.break` refuses a shell; a bare `SYSTEMD_SULOGIN_FORCE=1` on the kernel command line is what dracut-emergency reads (not `systemd.setenv=`) (hardware observation; 2026-11-26).
+- **Files created offline have no SELinux label:** an unlabeled `/lib -> usr/lib` symlink made from a rescue initramfs or `init=/bin/bash` denies every exec through ld-linux on an Enforcing root, while the boot still reaches a login prompt. Fix the label (`setfattr -h -n security.selinux -v system_u:object_r:lib_t:s0 /lib`) or `touch /.autorelabel` (hardware observation; 2026-11-26).
+- **`systemd-run` under Fedora SELinux:** a transient unit cannot exec scripts under `/var/lib` or `$HOME` (status 203); run `/bin/bash <script>`. `insmod` from a `systemd-run` unit fails with `EACCES`, while from a root ssh session it works (hardware observation; 2026-11-23).
+
+## aura hypervisor (SPTM-virt) guests
+
+- **SPTM-virt aura has no tick:** printf output reaches the host only on a console flush; add flushed markers before concluding a hang (hardware observation; 2026-11-24).
+- **Run SPTM-virt rows in place:** a relocated chainload leaves the locked RVBAR at the old base and the guest goes silent (hardware observation; 2026-11-24).
+- **Guest firmware must match the installed macOS build:** a build with no public IPSW blocks the guest until macOS is updated (hardware observation; 2026-11-30).
+- **The USB-C port controller keeps the previous OS's DP alt mode across a SoC reset:** aura now hands the guest its USB-C ports as at power-on (`aura#525`); a rare guest restart hang on `J473` is open in `aura#530` (`aura#525`, `aura#530`; 2026-11-25).
