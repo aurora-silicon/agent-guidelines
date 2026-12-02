@@ -55,7 +55,7 @@ The aim is to keep everyone in sync, not to stop innovation.
 | `policy/device-bringup-ladder.md` | defaults | Order and exit criteria for bringing up a new Mac. |
 | `policy/mesa-performance-claims.md` | defaults | Evidence for GPU performance claims. |
 | `templates/` | defaults | PR, bug and bring-up skeletons. The org-wide copies live in [`aurora-silicon/.github`](https://github.com/aurora-silicon/.github). |
-| `maintainers/README.md` | defaults | Maintain first; response times; members and outside contributors; one review round, plain words. |
+| `maintainers/README.md` | defaults | Maintain first; response times; any maintainer's review counts; one review round, plain words; fix it yourself; keep the queue moving. |
 | `maintainers/agents.md` | defaults | Agents doing maintainer work: one owner per item, coordinator and machine leads. |
 | `maintainers/daily-routine.md` | guide | The 15-minute daily routine on top of the readiness labels, with examples. |
 | `maintainers/onboarding.md` | guide | Day one for maintainers, with a starter review queue. |
@@ -79,6 +79,8 @@ The aim is to keep everyone in sync, not to stop innovation.
 - **One rulebook (2026-11-24):** every agent, whoever runs it, loads [`AGENTS.md`](AGENTS.md) here; repos point to it. Owner-level policy changes need a human Owner's sign-off.
 - **Maintainers (2026-11-24):** maintenance before development, response times, one review round with shown blockers in plain words; a row survives commits that change nothing built; authors may fix their own PR's commit metadata. See [`maintainers/`](maintainers/README.md).
 - **Gate Macs and RC cross-check (2026-11-24):** stable releases pass a release-candidate cross-check on the [gate Macs](policy/branching-and-releases.md#gate-macs), run by every team through regression requests.
+- **Merge bar (2026-11-30, Dj):** a PR merges when it is better than before and doesn't break what was there before, judged against its own claim and the base. Reviews are answered with less code, not more. See [`policy/merge-policy.md`](policy/merge-policy.md).
+- **Maintainers (2026-12-02, Dj):** any maintainer's review counts, given by the person or their agent; maintainers push the changes they would request; rows run on your own Macs first; local checks stand in for hosted CI, and last-push approval alone doesn't hold a reviewed, tested PR; a person's open change request still blocks; every blocked PR names what blocks it, who advances it and what resumes it. See [`maintainers/`](maintainers/README.md).
 
 ## Open questions
 

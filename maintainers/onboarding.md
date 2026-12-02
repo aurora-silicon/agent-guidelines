@@ -15,7 +15,7 @@ This page is day one. The full rules are in this repo; where this page is short,
 ## What you can do
 
 - **Review, approve and merge** PRs from anyone (Owners, Core, Aurora Dev, agents) once the merge policy holds.
-- **Triage**: label, assign, request reviewers, close duplicates and superseded PRs.
+- **Triage**: label, assign, close duplicates and superseded PRs.
 - **Push branches**: `feat/<topic>`, `fix/<topic>`, `wip/<topic>`; open PRs into `main`.
 - **Re-run CI and dispatch workflows**, including an edge or nightly rebuild.
 - **Ask for hardware rows** on any Mac (below).
