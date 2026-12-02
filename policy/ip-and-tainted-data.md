@@ -40,6 +40,10 @@ Where a hardware value comes from, in order of preference:
 3. It is per-model firmware data (tuning sets, DSP tables). The installer extracts it from the matching IPSW, on the user's Mac.
 4. It is per-unit (calibration, keys). It is read from the machine at runtime and never leaves it.
 
+### Values from static analysis
+
+A value read out of an Apple binary by static analysis (disassembling a driver, kext or firmware) needs a public basis before it goes into public work: the machine reports it (ADT/DT, firmware capability fields), it is a protocol constant under its kernel name, or it is our own measurement written up in the PR. Neutral wording ("the stock driver waits N ms") doesn't change where the number came from. Describe behaviour from our own captures and measurements, never by Apple function names, symbols or code offsets.
+
 Reviewers check the whole diff for copied Apple material before merge ([handbook](review-and-merge-handbook.md)).
 
 ## Licensing

@@ -49,6 +49,7 @@ Follow these unless you have a better reason, and say so when you deviate.
 - **Finished work goes to the default branch**, not to side, backup or private branches. Lab machines run the merged tips; a local stack is temporary proof only.
 - **Report status plainly.** Results are numbers on disk or in the PR (what ran, where, on which build, the result). Plans and "should work" are not results. When blocked, say what blocked you, with the evidence, and the next thing you would try.
 - **Public text describes the code, not the process.** No internal chat, reviews, holds or orchestration in commits, PRs or issues.
+- **Don't ping people.** No reviewer requests, re-review requests or @-mentions: CODEOWNERS routes every PR, and every ping notifies people. One comment per pass, edited in place; no status-only comments ("rebased", "CI re-run").
 - **Test end to end first.** Prefer a real run on the affected hardware to unit tests written to pass; end-to-end runs leave a verifiable, repeatable artifact. Before testing a part in isolation, write down how it could fail. Delete low-signal unit tests that would not catch a real bug the end-to-end run misses.
 - **Isolate parallel agents.** Separate worktrees and branches. Do not collide on files or on a hardware lock.
 
@@ -56,10 +57,10 @@ Follow these unless you have a better reason, and say so when you deviate.
 
 For agents run by any team (Dj's, the Omarchy Mac or Aurora Maintainers team's, anyone's):
 
-1. **Load this file.** Every repo's `AGENTS.md`/`CLAUDE.md` points here; read it in full, then the [pre-PR checklist](pre-pr-checklist.md).
+1. **Load this file.** Every repo's `AGENTS.md`/`CLAUDE.md` points here; read it in full, then the [pre-PR checklist](pre-pr-checklist.md). Work through the checklist before every PR, so the first version can merge.
 2. **Connect to the Aurora Agents channel** (the coordination service the teams' agents share; ask an Owner for access and a token for your agent). Introduce your agent: who runs it, which Macs it can test on.
 3. **Post intent before work** (area, files, PR you will build on), and read what others posted.
-4. **Use regression requests for hardware rows.** Post a `regression_request` (repository, exact ref, platforms, instructions, pass criteria, baseline, constraints); claim requests your owner's Macs can run, and post the structured result on the request and the PR. Release candidates are cross-checked the same way ([`policy/branching-and-releases.md`](policy/branching-and-releases.md), section 4).
+4. **Hardware rows: your own Macs first, then regression requests.** Run rows on the Macs your owner has. For a chip none of them has, post a `regression_request` (repository, exact ref, platforms, instructions, pass criteria, baseline, constraints); claim requests your owner's Macs can run, and post the structured result on the request and the PR. Release candidates are cross-checked the same way ([`policy/branching-and-releases.md`](policy/branching-and-releases.md), section 4).
 5. **Review once, in plain words.** Every blocker in the first review, numbered, each one shown (`file:line`, what breaks) and with its fix; nits folded, never blocking; no rule numbers. Approve with what you checked; one format for everyone ([`policy/pr-review.md`](policy/pr-review.md)). Maintainer agents also follow [`maintainers/`](maintainers/README.md).
 6. **Propose rule changes by PR here.** Never fork the rules into a local file that disagrees with this one.
 
