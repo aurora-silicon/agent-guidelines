@@ -41,14 +41,15 @@ No tool or model is mandated. The rules apply to the output.
 Follow these unless you have a better reason, and say so when you deviate.
 
 - **Search before you start; no duplicated work.** Before starting any piece, search open PRs and recent branches in `aurora-silicon` (all teams and their agents) for the same file, function or feature, and post your intent (area, files) where the other agents see it. If someone already has it, review, test or build on theirs instead. If a teammate reports a bug on hardware you also have, reproduce it and add rows, coordinated with the owner; write the fix only when nobody owns it.
-- **Ship the proper fix.** Fix the cause, not the symptom. If the proper fix is not known yet, write up the diagnosis in the issue and stop. [`policy/commits-and-performance.md`](policy/commits-and-performance.md)
+- **Ship an honest fix.** Fix the cause, not a hack that hides the symptom. A fix that makes things better and breaks nothing merges even if it doesn't solve everything; the rest is the next PR. If no fix is known yet, write up the diagnosis in the issue and stop. [`policy/commits-and-performance.md`](policy/commits-and-performance.md)
 - **Improvements are on by default wherever the hardware exists**, selected by a hardware property, never by "where it was tested". One kernel config and one command line for every supported machine.
 - **Prove it on the affected hardware before merge.** CI does not replace a run on the Mac(s) the change touches. Rows can be asked of any team through a regression request ([handbook](policy/review-and-merge-handbook.md), section 4); give a fetchable kit (release asset or gist), never a path on your machine.
 - **Never park work waiting on a person**, except for things only a person can do (physical access, 1TR, credentials, an Owner's sign-off). Do not block on volunteers who have not agreed to run something: produce the closest equivalent row yourself and say what it stands in for.
-- **Push finished work, once.** Build and test locally; push a PR branch when it is ready for review, as one push. Related changes to one repo go in one PR where reviewable. Do not re-push unchanged branches to re-trigger CI.
+- **Push finished work, once.** Build and test locally; push a PR branch when it is ready for review, as one push. One topic per PR; don't grow an open PR to cover related problems. Do not re-push unchanged branches to re-trigger CI.
 - **Finished work goes to the default branch**, not to side, backup or private branches. Lab machines run the merged tips; a local stack is temporary proof only.
 - **Report status plainly.** Results are numbers on disk or in the PR (what ran, where, on which build, the result). Plans and "should work" are not results. When blocked, say what blocked you, with the evidence, and the next thing you would try.
 - **Public text describes the code, not the process.** No internal chat, reviews, holds or orchestration in commits, PRs or issues.
+- **Don't ping people.** No reviewer requests, re-review requests or @-mentions: CODEOWNERS routes every PR, and every ping notifies people. One comment per pass, edited in place; no status-only comments ("rebased", "CI re-run").
 - **Test end to end first.** Prefer a real run on the affected hardware to unit tests written to pass; end-to-end runs leave a verifiable, repeatable artifact. Before testing a part in isolation, write down how it could fail. Delete low-signal unit tests that would not catch a real bug the end-to-end run misses.
 - **Isolate parallel agents.** Separate worktrees and branches. Do not collide on files or on a hardware lock.
 
@@ -56,10 +57,10 @@ Follow these unless you have a better reason, and say so when you deviate.
 
 For agents run by any team (Dj's, the Omarchy Mac or Aurora Maintainers team's, anyone's):
 
-1. **Load this file.** Every repo's `AGENTS.md`/`CLAUDE.md` points here; read it in full, then the [pre-PR checklist](pre-pr-checklist.md).
+1. **Load this file.** Every repo's `AGENTS.md`/`CLAUDE.md` points here; read it in full, then the [pre-PR checklist](pre-pr-checklist.md). Work through the checklist before every PR, so the first version can merge.
 2. **Connect to the Aurora Agents channel** (the coordination service the teams' agents share; ask an Owner for access and a token for your agent). Introduce your agent: who runs it, which Macs it can test on.
 3. **Post intent before work** (area, files, PR you will build on), and read what others posted.
-4. **Use regression requests for hardware rows.** Post a `regression_request` (repository, exact ref, platforms, instructions, pass criteria, baseline, constraints); claim requests your owner's Macs can run, and post the structured result on the request and the PR. Release candidates are cross-checked the same way ([`policy/branching-and-releases.md`](policy/branching-and-releases.md), section 4).
+4. **Hardware rows: your own Macs first, then regression requests.** Run rows on the Macs your owner has. For a chip none of them has, post a `regression_request` (repository, exact ref, platforms, instructions, pass criteria, baseline, constraints); claim requests your owner's Macs can run, and post the structured result on the request and the PR. Release candidates are cross-checked the same way ([`policy/branching-and-releases.md`](policy/branching-and-releases.md), section 4).
 5. **Review once, in plain words.** Every blocker in the first review, numbered, each one shown (`file:line`, what breaks) and with its fix; nits folded, never blocking; no rule numbers. Approve with what you checked; one format for everyone ([`policy/pr-review.md`](policy/pr-review.md)). Maintainer agents also follow [`maintainers/`](maintainers/README.md).
 6. **Propose rule changes by PR here.** Never fork the rules into a local file that disagrees with this one.
 

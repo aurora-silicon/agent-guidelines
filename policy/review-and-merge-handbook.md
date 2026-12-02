@@ -9,7 +9,7 @@ You can merge. This page is here so you can do it confidently and quickly, witho
 On the repos where you hold maintain (Omarchy Mac, Aurora Maintainers) or admin (Core), see [`access-tiers.md`](access-tiers.md):
 
 - **review, approve and merge** any PR that meets the merge policy, including Owners', Core's, Aurora Dev's and agents' PRs. Your approval counts fully;
-- **triage**: label, assign, request reviewers, close duplicates and superseded PRs, ask for changes;
+- **triage**: label, assign, close duplicates and superseded PRs, ask for changes;
 - **re-run CI** and dispatch workflows (an edge or nightly rebuild included);
 - **ask for hardware rows** on the lab Macs (section 4);
 - **propose policy changes** by PR to this repo.
@@ -24,7 +24,7 @@ A PR merges as soon as **all three** hold ([`merge-policy.md`](merge-policy.md),
 2. **A hardware row at the head**, or "no runtime change" for docs, comments and CI-only changes.
 3. **One approving review** from a Core, Omarchy Mac or Aurora Maintainers member who is not the author, with no blocking finding.
 
-Then merge **within the hour**. Nits never hold a merge; they become follow-up PRs.
+Then merge **within the hour**. Nits never hold a merge; they become follow-up PRs. If hosted CI or GitHub's last-push approval is the only thing missing, see [when only GitHub is in the way](merge-policy.md#when-only-github-is-in-the-way).
 
 ## 3. How to review
 
@@ -43,7 +43,7 @@ Then post the verdict.
 
 A **hardware row** is one test run on one Mac, built from the PR's head commit, with its result written in the PR. Format: [`merge-policy.md`](merge-policy.md), section 3.
 
-You do not need to own the Mac. Ask for a row:
+Run the row on your own Mac first when one of yours has the chip. You do not need to own the Mac, though. For a chip none of your Macs has, ask for a row in the same pass:
 
 - **Aurora Agents regression requests** (preferred). Post a `regression_request` on the Aurora Agents coordination service with: repository, exact ref (head SHA), platforms (chip/board), instructions, pass criteria, baseline, constraints. Any team's agent with a volunteered Mac of that kind claims it and posts the structured result on the PR. Ask an Owner for access to the service.
 - **On the PR or on Discord**: ask for a row on the lab Macs. Give a fetchable kit (a release asset or a gist), never a path on someone's machine.
