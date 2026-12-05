@@ -2,7 +2,7 @@
 
 > **Status: IN FORCE** (since 2026-11-24). Change it by PR here.
 
-Kind: **hard rules**. This page keeps Apple's copyrighted material out of our public work while welcoming reverse-engineering contributions. When in doubt, ask in the PR. See the glossary in [`AGENTS.md`](../AGENTS.md).
+Kind: **hard rules**. This page keeps Apple's copyrighted material out of our public work while welcoming reverse-engineering contributions. When in doubt, ask in the PR.
 
 ## Public
 
@@ -19,8 +19,8 @@ Public repos, PRs, issues, gists and channels never contain Apple's copyrighted 
 
 - Verbatim Apple code, and decompiled or disassembled listings.
 - Apple strings or symbol dumps copied beyond the names needed to interoperate.
-- Apple files: firmware blobs, tuning sets, calibration bundles. The installer extracts what a Mac needs from the IPSW, on that Mac ([`AGENTS.md`](../AGENTS.md), hard rule 2).
-- Per-unit calibration values and device secrets. They stay on the device.
+- Apple files: firmware blobs, tuning sets, calibration bundles. Extract per-model firmware data on the user's Mac from the matching IPSW. Use the pinned 27.2 IPSW for speaker tuning and keep installed macOS out of the extraction path.
+- Per-unit calibration values and device secrets stay on the device. Redact Mac and EDID serial numbers, ECIDs and UDIDs from public artifacts.
 
 RE byproducts (raw listings, addresses, symbol tables, dumps) live only in private storage marked as tainted. Public work may refer to them and never quotes them.
 

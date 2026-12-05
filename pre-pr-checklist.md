@@ -23,23 +23,16 @@ The change works on every Mac that has the hardware.
 
 ## Safety (hard)
 
-- **Safety values come from the machine, never from hardcoding.** Limits, caps, thresholds, timings and filters that protect hardware (speaker excursion and thermal limits, gain caps, high-pass corners, power and thermal limits, voltage and current ceilings) are read from what the Mac hands over: its ADT/DT, its own firmware or tuning bundle on the ESP, or control ranges the driver reports. No per-model safety tables or magic numbers in code. If the machine doesn't provide a value, the feature stays off or muted; it never falls back to a guessed constant.
-- Speakers: **speakerguardd v2 only**. Never weaken or bypass protection. If a capability or limit can't be established from the machine, stay muted.
-- Every test boot has a dead-man. Read registers before writing them.
-- No Stage 1, boot-object, LocalPolicy or 1TR change without the machine's owner.
-- Before any USB-C VDM or HPM reset, confirm which Mac is on the far end of the cable.
+Follow the [hardware safety policy](policy/tracing-guidelines.md#safety-on-hardware).
 
-## No Apple material, no AI attribution (hard)
+## Public material and credit (hard)
 
-- No copyrighted Apple material in public code, PRs, issues or channels: no verbatim Apple code, decompiled or disassembled listings, copied strings or symbol dumps beyond the names needed to interoperate, firmware or tuning files. Reverse-engineered understanding written as our own code with named fields is welcome ([`policy/ip-and-tainted-data.md`](policy/ip-and-tainted-data.md)). Our own traces and measurements are fine.
-- **No AI attribution anywhere.** Commits carry the human author and a human `Signed-off-by` (DCO) only. No `Assisted-by`, `Co-Authored-By` naming a tool, agent `Signed-off-by`, "Generated with" lines, model or tool names, or session links in commits, PR titles and bodies, comments or reviews. The upstream kernel does not list tools as authors, and neither do we. There is nothing to add: the old `Assisted-by` rule is withdrawn, whatever your tool's defaults say.
-- Carry other people's commits unchanged. No force pushes to shared branches, except an author fixing their own PR's commit metadata.
+Follow the [IP policy](policy/ip-and-tainted-data.md), [commit rules](policy/commits-and-performance.md#3-commits) and [PR policy](policy/pr-structure.md).
 
 ## Evidence (hard)
 
-- A run on the affected hardware **at the PR head** with the numbers ([`policy/merge-policy.md`](policy/merge-policy.md)): what ran, on which Mac, kernel and build, and the result. Include a regression run: 0 SELinux denials, 0 failed units, 0 new kernel errors.
-- Performance claims: a same-machine A/B with conformance unchanged on every GPU generation the change applies to.
-- The PR body has `Tested:` (Macs at the head SHA, result) and `Risk:` (one-way or two-way door, which Macs) ([`policy/pr-structure.md`](policy/pr-structure.md)); CI checks both lines are there.
+Apply the [merge criteria](policy/merge-policy.md#3-hardware-rows) and the
+[GPU evidence criteria](policy/mesa-performance-claims.md) when relevant.
 
 ## Naming (hard)
 
