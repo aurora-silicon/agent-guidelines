@@ -66,7 +66,7 @@ Every round trip costs the author a day.
 
 ## AI attribution: there is nothing to add
 
-The rule is **no AI attribution anywhere** ([`AGENTS.md`](../AGENTS.md#hard-rules)): never ask anyone to add it.
+The rule is **no AI attribution anywhere** ([PR policy](../policy/pr-structure.md)): never ask anyone to add it.
 
 - In a PR body or a comment, delete it yourself.
 - In commits, list it in the same review as everything else, and paste the fix below. The author may rewrite their own PR branch for this ([branching](../policy/branching-and-releases.md#2-branch-names)).

@@ -2,7 +2,7 @@
 
 > **Status: IN FORCE** (since 2026-11-24). Change it by PR here.
 
-Kind: defaults, except lines marked **Hard rule**. Sections 1 and 2 are defaults with a high bar; their core ("no hacks", "default command line", "no chip/board/firmware gates") is a hard rule in the pre-PR checklist. See "Two kinds of rule" and the glossary in [`AGENTS.md`](../AGENTS.md).
+Kind: defaults, except lines marked **Hard rule**. Sections 1 and 2 are defaults with a high bar; their core ("no hacks", "default command line", "no chip/board/firmware gates") is a hard rule in the pre-PR checklist.
 
 ## 1. Proper fixes
 

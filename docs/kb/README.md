@@ -15,7 +15,7 @@ Shared, public, versioned hardware and platform reference for human contributors
 
 ## Entry format and rules
 
-- **One fact per bullet or table row**, ending with its **source** (repo file, PR, commit, ADT/DT, or public trace) and **date** (`YYYY-MM-DD`).
+- Keep one fact per bullet or table row. [The provenance check](../../tools/check_kb.py) validates citations and dates.
 - **Mark stale entries** with `[STALE]` plus what superseded them and when; never silently leave outdated assumptions unmarked.
 - **Public, non-tainted material only** ([`policy/ip-and-tainted-data.md`](../../policy/ip-and-tainted-data.md)):
   - **Allowed:** ADT/DT hardware facts, clean-room driver/interface descriptions, our own measurements, traces, and verified bug/fix behaviours.
