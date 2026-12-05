@@ -31,3 +31,16 @@ Source: `aurora-silicon/linux` `arch/arm64/boot/dts/apple/*.dts` `model` strings
 - **M3/M4 Air RTC wake device:** on `J615` (and `T8122`/`T8132` Airs), `s2idle` wakealarm lives on `/sys/class/rtc/rtc0` (`apple-pmu-rtc`), whereas `rtc1` (`macsmc-rtc`) has no `wakealarm` (hardware trace `20261122-j713-extmon-2783`; 2026-11-22).
 - **Docked lid-close behaviour under `systemd-logind`:** with an external display attached (e.g., `J713` docked), `logind` ignores lid close by default (`HandleLidSwitchDocked=ignore`), so lid-wake tests must trigger suspend explicitly after `LidClosed` (hardware trace `20261122-j713-extmon-2783`; 2026-11-22).
 - **`T6040` deep sleep DT coverage:** after `linux#2215` merged (`f5c98532`), `T6040` deep sleep is wired for `J616s` only (`J614s`/`J773s` nodes remain disabled and `T6041` lacks a driver match) (`linux#2215`; 2026-11-29).
+
+## Firmware-specific DTs and SoC code paths
+
+- **`T8112` boards have separate `-fw27` DTs:** `t8112-j413-fw27.dts`, `-j415-fw27`, `-j473-fw27` and `-j493-fw27` are for macOS 27.x stub firmware; the plain DT is the 13.5-stub tree (`linux` `arch/arm64/boot/dts/apple/`, J415/J493 trees from `linux#3096`; 2026-12-01).
+- **Why the M2 laptops need `-fw27` trees:** MTP (the keyboard/trackpad coprocessor, present only on the M2 laptops among `T8112` boards) must be handed over running on 27.x stubs, together with the firmware-27 trackpad power method (`linux#3096`; 2026-11-29).
+- **`T8122` Airs carry `-25g83` DT variants:** `t8122-j613-25g83.dts` and `t8122-j615-25g83.dts` are for the 26.6.x (25G83) stub, alongside the 27.2 trees (`linux` DT files; 2026-12-01).
+- **`J615` MTP and trackpad power:** the MTP is handed over running with a two-stage trackpad power method (`linux#2576`); the trackpad power method was later left to the driver (`linux#3323`) (`linux#2576`, `linux#3323`; 2026-11-29).
+- **The M2 family is four SoC code paths:** `T8112` (J413, J415, J493, J473), `T6020` (J414s, J416s, J474s), `T6021` (J414c, J416c, J475c) and `T6022` (J475d, J180d; two dies). A fix proven on `J473`/`J413` only carries to boards on the same SoC path (DT files; 2026-11-25).
+- **`T602x` 27.2 ADT has empty display `clock-ids`:** `disp0`/`dispextN` carry an empty `clock-ids` on the macOS 27.2 ADT; the kernel and aura treat an empty table as zero provider clocks. Before that every M2 Pro/Max/Ultra DCP failed to probe on 27.2 (boot framebuffer only). No `T602x` hardware row yet (`aura#512`, `linux#3094`; 2026-11-25).
+- **`T602x` names external DCPs `dcpext0..N`:** `T8112` uses a single `dcpext`, so code that walks only `dcp`/`dcpext` misses them; on `T6022`, `dcpext4` is `dcpext0` of die 1 (`aura#512`, `t6022-jxxxd.dtsi`; 2026-11-25).
+- **`T6022` DP tunnels are not wired yet:** see the open `linux#2790` and `linux#2457` before starting new work there (`linux#2790`, `linux#2457`; 2026-11-25).
+- **Check sibling drift before adding a per-board DT property:** `scripts/dtc/apple-sibling-drift.py` warns when a change gives one board of a SoC a property its siblings lack (`linux#3097`; 2026-11-24).
+- **CLPC nodes for platform profiles:** `T8112` got standalone CLPC platform profiles in `linux#3083`, `T602x` its CLPC DT node in `linux#3095` (`linux#3083`, `linux#3095`; 2026-11-29).
