@@ -2,7 +2,7 @@
 
 > **Status: IN FORCE** (since 2026-11-24). Change it by PR here.
 
-Kind: defaults. The hardware-safety and tainted-data items are hard rules; they are linked where they apply. See "Two kinds of rule" and the glossary in [`AGENTS.md`](../AGENTS.md).
+Kind: defaults. The hardware-safety and tainted-data items are hard rules; they are linked where they apply.
 
 The order for bringing a new Mac or chip up on Linux. Each rung has an exit criterion. Do not climb until the rung below is **qualified**: proven by a test, not "seems to work".
 

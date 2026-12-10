@@ -2,7 +2,7 @@
 
 > **Status: IN FORCE** (since 2026-11-24). Change it by PR here.
 
-Kind: **hard rules**. This page covers two things only: what a trace may contain, and the safety rules for hardware. See the glossary in [`AGENTS.md`](../AGENTS.md). *(Open question: should hardware safety move to its own page?)*
+Kind: **hard rules**. This page covers two things only: what a trace may contain, and the safety rules for hardware. *(Open question: should hardware safety move to its own page?)*
 
 ## What a trace may contain
 
@@ -21,7 +21,7 @@ Procedures for running macOS under the aura hypervisor and for self-tracing are 
 - **Tether where the board has one.** A tether is a debug console over USB-C (VDM). If a tethered board does not come back and the tether also fails, escalate to the machine's owner at once. Before any USB-C VDM or HPM reset, confirm which Mac is on the far end of the cable.
 - **Read before write.** Probe registers (MMIO) read-only first. No writes to registers you do not understand.
 - **Safety limits come from the machine.** Limits that protect hardware are read from the ADT/DT, the machine's own firmware or tuning bundle, or driver-reported ranges, never from per-model tables or constants in code. No value, no feature: it stays off or muted.
-- **No Stage 1 or boot-object change without the machine's owner.** A bad Stage 1 needs a person at the machine to repair.
-- **Never weaken or bypass speaker protection.** Speakers can be physically destroyed. *(Open question: what exactly counts as weakening.)*
+- **Get the machine owner's approval** before changing Stage 1, the boot object, LocalPolicy or 1TR.
+- **Internal speaker playback requires the machine owner's approval and speakerguardd v2 actively gating.** Start quiet and stop at the first protection event. Never weaken or bypass protection.
 - **Tracing machinery ships disabled.** It is a lab development path, not a product feature.
-- **Restore the baseline when you finish**: ESP contents, boot policy, boot selection.
+- **Use shared hardware with the owner's agreement or the machine's lock.** Restore and verify the saved default kernel, boot entry, ESP and policy, clear one-shot state, and verify SELinux enforcing and zero failed units. Return lab builds to the current edge build.

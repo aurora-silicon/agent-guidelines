@@ -2,9 +2,18 @@
 
 > **Status: IN FORCE** (since 2026-11-24). Change it by PR here.
 
-Kind: defaults. See "Two kinds of rule" and the glossary in [`AGENTS.md`](../AGENTS.md).
+Forecasts and tradeoffs require maintainer judgment.
 
 How to back a GPU or Mesa performance claim. Performance claims are easy to get wrong, and the `aurora-silicon/mesa` fork does not gate on GitHub CI. It merges on clean-room review plus hardware proof ([handbook](review-and-merge-handbook.md)). Green CI is not evidence of a win or of no regression.
+
+## Before opening a Mesa PR
+
+For agent-authored Mesa changes, obtain baseline and candidate results from
+affected physical hardware before opening the PR. Run the same relevant
+workload against the target-branch baseline and verify the workload exercises
+the changed path. For feature enablement, use an application that uses the
+feature. Preserve the exact commands, settings, software versions, run counts,
+units, percentage changes and raw results.
 
 ## Every claim is an on-hardware A/B
 

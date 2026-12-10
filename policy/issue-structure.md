@@ -2,7 +2,7 @@
 
 > **Status: IN FORCE** (since 2026-11-24). One structure for every issue in every Aurora Silicon repository. The forms live in [`aurora-silicon/.github`](https://github.com/aurora-silicon/.github/tree/main/.github/ISSUE_TEMPLATE) and GitHub serves them to every repository without forms of its own; their required fields are enforced by GitHub.
 
-Kind: the forms and the privacy rules are **hard rules**; the diagnosis guidance is a default. Hardware safety and tainted-data handling are linked where they apply. See "Two kinds of rule" and the glossary in [`AGENTS.md`](../AGENTS.md).
+Kind: the forms and the privacy rules are **hard rules**; the diagnosis guidance is a default. Hardware safety and tainted-data handling are linked where they apply.
 
 A conclusion is as good as the evidence behind it. Evidence overturns an earlier conclusion; assertion does not.
 
@@ -26,7 +26,7 @@ What a good report contains (the forms ask for the first four):
 4. **Evidence**: logs, counters, traces. Link public ones. Refer to tainted ones without quoting them.
 5. **Scope**: which generations are affected and which are known not to be. A bug limited to one chip is itself a finding.
 
-One problem per issue. Add evidence for a known bug to its existing issue; search first.
+One problem per issue. Add evidence for a known bug to its existing issue; search first. Publish device support status in the website support data with evidence.
 
 ## Triage
 
