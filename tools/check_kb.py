@@ -12,6 +12,28 @@ BULLET = re.compile(rf"\(([^();][^()]*)\s*;\s*({DATE})\)\.?$")
 TABLE = re.compile(rf"^Sources?:\s+(.+?)\s+\(verified ({DATE})\)\.")
 
 
+TABLE_CELL = re.compile(r":?-+:?")
+TABLE_PIPE = re.compile(r"(?<!\\)\|")
+
+
+def table_cells(line):
+    cells = TABLE_PIPE.split(line.strip())
+    if len(cells) == 1:
+        return []
+    if cells[0] == "":
+        cells.pop(0)
+    if cells and cells[-1] == "":
+        cells.pop()
+    return [cell.strip() for cell in cells]
+
+
+def starts_table(header, delimiter):
+    headings = table_cells(header)
+    columns = table_cells(delimiter)
+    return bool(headings and len(headings) == len(columns)
+                and all(TABLE_CELL.fullmatch(cell) for cell in columns))
+
+
 def valid_date(citation):
     if citation is None or not citation.group(1).strip():
         return False
@@ -28,7 +50,7 @@ def defects(markdown):
     table_source = False
     in_table = False
     for index, line in enumerate(lines):
-        if not line.startswith("|"):
+        if not TABLE_PIPE.search(line):
             in_table = False
         if line.startswith("#"):
             table_source = False
@@ -36,7 +58,7 @@ def defects(markdown):
             table_source = valid_date(TABLE.match(line))
             if not table_source:
                 yield index + 1, "use a source and a valid (verified YYYY-MM-DD) date"
-        elif line.startswith("|") and not in_table:
+        elif not in_table and index + 1 < len(lines) and starts_table(line, lines[index + 1]):
             in_table = True
             if not table_source:
                 yield index + 1, "give the table a dated source in the same section"
