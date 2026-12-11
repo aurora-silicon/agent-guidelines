@@ -2,7 +2,7 @@
 
 > **Status: IN FORCE** (since 2026-11-24). Change it by PR here.
 
-Kind: defaults, except lines marked **Hard rule**. Sections 1 and 2 are defaults with a high bar; their core ("no hacks", "default command line", "no chip/board/firmware gates") is a hard rule in the pre-PR checklist. See "Two kinds of rule" and the glossary in [`AGENTS.md`](../AGENTS.md).
+Kind: defaults, except lines marked **Hard rule**. Sections 1 and 2 are defaults with a high bar; their core ("no hacks", "default command line", "no chip/board/firmware gates") is a hard rule in the pre-PR checklist.
 
 ## 1. Proper fixes
 
@@ -44,5 +44,7 @@ To deviate from this section you need a hardware reason, stated in the PR.
 - **Hard rule: no force pushes to shared branches** (an author fixing their own PR's commit metadata is the one exception, see [`branching-and-releases.md`](branching-and-releases.md#2-branch-names)).
 
 ## 4. Upstream patches
+
+This guidance applies only to destinations allowed by the [upstreaming policy](ip-and-tainted-data.md#upstreaming), such as the upstream Linux kernel.
 
 Submit working code and verifiable facts. Explain the failure, why the hardware or interface behaves that way, and which build and hardware tests passed. Follow the destination maintainer’s submission rules. Leave prepared patches unsigned for the responsible human to review and personally sign. Agents never add a Signed-off-by or attribution tag.

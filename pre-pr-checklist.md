@@ -9,7 +9,7 @@ Each item is a hard rule unless it says "default". If your change fails one, fix
 - [ ] Search open PRs and recent branches for overlapping work. Coordinate with the owner and link companion PRs, their required merge order and any stacked base.
 - [ ] Build and test locally, then check that required CI is green at the current head and the PR integrates cleanly with its intended base. For DT changes run affected DTB builds and binding/schema checks. For bootloader changes check build and Stage 1 size limits as applicable.
 - [ ] Test the feature on the target Mac at the PR head with the production defaults. For kernel, DT, Mesa, aura and installer runtime changes, add boot and smoke rows on at least two affected Mac families. Exercise display, input, networking, a permitted audio sink and GPU rendering. Cover the shared block and state which families remain untested. For distro and installer transitions test the built package or payload on an existing install, including upgrade, preserved user choices, interrupted or failed transactions and recovery as applicable.
-- [ ] Coordinate compatible rows into one test boot per machine window. Use one owner for the window and publish a shared receipt each PR can cite. Identify the combined build and prove that it contains the PR's changed files byte-for-byte. If a later head changes built content, rerun the affected rows.
+- [ ] Coordinate compatible rows into one test boot per machine window. Use one owner for the window and publish a shared receipt each PR can cite. Identify the combined build and prove that it contains the PR's changed files byte-for-byte. For a later head, [compare the files and test dependencies](policy/merge-policy.md#3-hardware-rows). Rerun the affected rows if the built content changes.
 - [ ] Fill in What, Tested, Risk and Not yet. Give the reason for the change and the revert procedure. Under Evidence paste each row's Mac family and board, PR SHA, booted kernel and Stage 2 hashes, exact command and result, and a short relevant dmesg excerpt. Give baseline numbers for performance claims and identify unrelated failures. Redact private identifiers. For docs or CI-only changes that leave the built artifact unchanged, write “no runtime change.”
 - [ ] Read the full diff as a reviewer would. Reproduce the original failure where possible, show the regression test fails before the fix, and check missing capabilities, unsupported inputs, old configurations and partial failures. Confirm the proposed revert and leave any missing evidence visible while the PR is a draft.
 
@@ -38,24 +38,16 @@ The change works on every Mac that has the hardware.
 
 ## Safety (hard)
 
-- **Safety values come from the machine, never from hardcoding.** Limits, caps, thresholds, timings and filters that protect hardware (speaker excursion and thermal limits, gain caps, high-pass corners, power and thermal limits, voltage and current ceilings) are read from what the Mac hands over: its ADT/DT, its own firmware or tuning bundle on the ESP, or control ranges the driver reports. No per-model safety tables or magic numbers in code. If the machine doesn't provide a value, the feature stays off or muted; it never falls back to a guessed constant.
-- Extract per-model firmware and tuning data from the prescribed IPSW on the user’s Mac. Read per-unit calibration from the machine. See [the rulebook](AGENTS.md#hard-rules).
-- Speakers: **speakerguardd v2 only**. Never weaken or bypass protection. If a capability or limit can't be established from the machine, stay muted.
-- Every test boot has a dead-man. Read registers before writing them.
-- No Stage 1, boot-object, LocalPolicy or 1TR change without the machine's owner.
-- Before any USB-C VDM or HPM reset, confirm which Mac is on the far end of the cable.
+Follow the [hardware safety policy](policy/tracing-guidelines.md#safety-on-hardware). Extract per-model data on the user’s Mac from the [matching IPSW](policy/ip-and-tainted-data.md#never-in-public-apples-own-material). The same policy specifies the IPSW for speaker tuning. Read per-unit calibration from the machine.
 
-## No Apple material, no AI attribution (hard)
+## Public material and credit (hard)
 
-- No copyrighted Apple material in public code, PRs, issues or channels: no verbatim Apple code, decompiled or disassembled listings, copied strings or symbol dumps beyond the names needed to interoperate, firmware or tuning files. Reverse-engineered understanding written as our own code with named fields is welcome ([`policy/ip-and-tainted-data.md`](policy/ip-and-tainted-data.md)). Our own traces and measurements are fine.
-- **No AI attribution anywhere.** Commits carry the human author and a human `Signed-off-by` (DCO) only. No `Assisted-by`, `Co-Authored-By` naming a tool, agent `Signed-off-by`, "Generated with" lines, model or tool names, or session links in commits, PR titles and bodies, comments or reviews. The upstream kernel does not list tools as authors, and neither do we. There is nothing to add: the old `Assisted-by` rule is withdrawn, whatever your tool's defaults say.
-- Carry other people's commits unchanged. No force pushes to shared branches, except an author fixing their own PR's commit metadata.
+Follow the [IP policy](policy/ip-and-tainted-data.md), [commit rules](policy/commits-and-performance.md#3-commits) and [PR policy](policy/pr-structure.md).
 
 ## Evidence (hard)
 
-- A run on the affected hardware **at the PR head** with the numbers ([`policy/merge-policy.md`](policy/merge-policy.md)): what ran, on which Mac, kernel and build, and the result. Include a regression run: 0 SELinux denials, 0 failed units, 0 new kernel errors.
-- Performance claims: a same-machine A/B with conformance unchanged on every GPU generation the change applies to.
-- The PR body has `Tested:` (Macs at the head SHA, result) and `Risk:` (one-way or two-way door, which Macs) ([`policy/pr-structure.md`](policy/pr-structure.md)); CI checks both lines are there.
+Apply the [merge criteria](policy/merge-policy.md#3-hardware-rows) and the
+[GPU evidence criteria](policy/mesa-performance-claims.md) when relevant.
 
 ## Naming (hard)
 

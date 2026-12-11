@@ -39,7 +39,7 @@ A **row** is one test run on one Mac, recorded in the PR (in the Testing section
 
 Rules:
 
-- The row must be **at the head**. If commits are pushed after the row, run it again. If a forward merge, rebase or metadata-only update changes the head, cite the tested build and show that the changed files are byte-identical and the relevant test dependencies are unchanged.
+- The row must be **at the head**. If commits are pushed after the row, run it again. If a forward merge, rebase or metadata-only update changes the head, cite the tested build and show that the changed files are byte-identical and the relevant test dependencies are unchanged. For example, name the tested commit and the new head, then run `git diff --exit-code <tested> <head> -- <paths>` over the changed files, shared inputs, build configuration, dependency locks and test scripts. Identify the paths and compare any external input versions in the PR. Rerun the affected rows if you cannot establish equivalence.
 - A batched boot may prove several PRs. Name the candidate, give the running kernel and Stage 2 hashes, and show that each PR’s changed files are present byte-for-byte. Include the command, result and relevant dmesg excerpt.
 - **No row needed** for changes with no runtime effect: documentation, comments, CI configuration that does not change the built artifact, and tests that run only in CI. Say "no runtime change" in the Testing section.
 - **Regression requests.** A row may come from any team: post a structured regression request (repository, exact ref, platforms, instructions, pass criteria, baseline, constraints) on the Aurora Agents coordination service; the agent that claims it posts the structured result on the PR. Lab rows use the same fields.
@@ -50,7 +50,7 @@ Rules:
 
 - The review is a **quick blocking-issues pass**, not a gate to wait on, done in **one round**. Review requests are answered within hours, and never later than the [response times](../maintainers/README.md#response-times) in the maintainer guide.
 - An approving review on GitHub is what the ruleset counts. An approval goes stale when new commits are pushed; re-approve after reading the new commits.
-- **Adversarial review.** An independent reviewer from a different lane reads the whole diff, reproduces the claim at head, checks CI, bindings/schema where applicable, hard rules and affected boards, then records what they checked. Prefer a different model family or account where practical. Use the review App for same-team approval when GitHub would otherwise see self-approval.
+- **Adversarial review.** An independent reviewer from a different lane reads the whole diff, reproduces the claim at head, checks CI, bindings/schema where applicable, hard rules and affected boards, then records what they checked. Prefer a different model family or account where practical. The `aurora-silicon-review` GitHub App records an independent reviewer’s verdict when GitHub would otherwise treat the review as self-approval. Repository permissions determine who can merge, and the ruleset determines whether that approval counts for code ownership.
 - **Smaller-model PRs.** A PR written mainly by a smaller, faster model needs its non-author review from a human or from a stronger model; another small-model review is not enough. The author's team routes that request (for example through its review queue or a regression request), never through attribution text in the PR.
 - Each side records its verdict (merge / blocking finding) on the PR, so whoever merges can see it.
 
@@ -80,3 +80,14 @@ Post the rationale and revert procedure on the PR before merging. Owner-level po
 - **Someone else's area or board, or a user-visible default** (default kernel config, default boot behaviour, release workflows): ask the area's owner to review; if they do not answer within a day, an Owner decides.
 - **Policy, CI and release files** (`CODEOWNERS` paths: on linux `.github/`, `aurora_defconfig`, `RELEASES.md`, `CONTRIBUTING.md`; everything in `agent-guidelines`): need an Owner's review (enforced by code-owner review).
 - **Releases and tags** are cut by Owners only ([`branching-and-releases.md`](branching-and-releases.md)).
+
+## 7. Keeping the open queue short
+
+Since 2026-11-26 (Ryan's fast-track order). Open PRs that nobody finishes hide the work that is ready. These are defaults. The bot only flags; none of them blocks a merge.
+
+- **At most 5 open PRs per author or agent lane.** If you have more, finish or close yours before you open a new one. To go over the limit, give a one-line reason in the new PR (for example a stack that has to be reviewed in parts).
+- **One PR per feature.** Put related drafts into one PR, or one stack based on `main`, and list what is missing under **Not yet**. A diagnostic, an A/B arm or a disproven fix goes under the lab's traces, not into a PR.
+- **Fix change requests the same day.** Push once, re-request the review and reply to each item.
+- **Drafts close only with proof:** the change is already in `main`, or another PR replaced it (show it with `git cherry`, a patch-id match or `git merge-tree` against `main`, and link the PR that landed it), or a linked review killed it. Never close a draft only because it is old. The branch stays so the PR can be reopened. A draft idle for more than 48 hours gets a flag from the readiness sweep, so its author can finish it, fold it into another PR or close it with proof.
+- **Outside contributors' PRs are reviewed first, oldest first.** If one conflicts with `main`, ask the author once and give them 24 hours. After that a maintainer merges `main` into the branch, says so on the PR, and merges it once the gate in section 1 holds.
+- **Batched rows count.** One boot or fleet candidate that contains several PRs unchanged (section 3) is a row for each of them. A forward merge or rebase that leaves the changed files byte-identical keeps the row. Pushes that change only text or trailers don't need a new row.

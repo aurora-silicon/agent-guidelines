@@ -15,7 +15,7 @@ A person reads the visible part in under a minute. Everything an agent or a deep
 <details><summary>Evidence</summary> commands, result tables, logs, CI runs, exact SHAs </details>
 ```
 
-Use the folded [implementer checklist](../pre-pr-checklist.md#before-you-request-review) before requesting review. Include the exact command, result, running kernel and Stage 2 hashes, and a relevant redacted dmesg excerpt for each hardware row.
+Use the [implementer checklist](../pre-pr-checklist.md#before-you-request-review) before requesting review. Include the exact command, result, running kernel and Stage 2 hashes, and a relevant redacted dmesg excerpt for each hardware row.
 
 ## Rules
 

@@ -57,6 +57,8 @@ One format for every review: [`pr-review.md`](pr-review.md) (verdict at the head
 
 ## 6. Merging
 
+These steps are for [authorized maintainers](#1-what-you-can-do) and Owners. Reviewers without that authority record their verdict and leave the merge to a maintainer.
+
 - Press **Merge** (merge commit). On `linux` only merge commits are allowed; elsewhere use the repo's usual method, but never squash or rebase someone else's multi-commit PR (it rewrites their authorship and loses the commit the row tested).
 - After merging: the branch is deleted. **Retarget** any PR stacked on it to the default branch **first**: deleting a base branch closes the PRs stacked on it.
 - Merge one PR at a time per repository and record how to revert. Revert a regression first, then fix it.
@@ -67,7 +69,7 @@ One format for every review: [`pr-review.md`](pr-review.md) (verdict at the head
 | --- | --- |
 | **Aurora Dev PR** | Normal gate. Aurora Dev cannot merge; once it meets the gate, a Core, Omarchy Mac or Aurora Maintainers member merges it. Don't leave a ready Aurora Dev PR waiting: merging it is the point of your role. |
 | **Your own PR** | You may merge it yourself once someone else (Core, Omarchy Mac or Aurora Maintainers) approved it and the gate holds. GitHub never lets you approve your own PR. |
-| **Agent-written PR** | Require independent adversarial review. If App approval cannot satisfy the code-owner requirement, follow the [six conditions for admin merge](merge-policy.md#admin-merge). |
+| **Agent-written PR** | Require independent adversarial review. If approval from the [`aurora-silicon-review` GitHub App](merge-policy.md#4-reviews) cannot satisfy the code-owner requirement, follow the [six conditions for admin merge](merge-policy.md#admin-merge). |
 | **Smaller-model PR** (the author's team says it was written mainly by a smaller, faster model; teams route this in their own review queue) | Its non-author review comes from a human or from a stronger model. Another small-model review is not enough. |
 | **Someone else's area or board, or a user-visible default** (default config, boot behaviour, release workflows) | Ask the area's owner to review; if they do not answer within a day, an Owner decides. |
 | **CODEOWNERS paths** (`.github/`, release configuration, policy files) | Need an Owner's review (enforced). |
