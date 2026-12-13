@@ -2,7 +2,7 @@
 
 > **Status: IN USE** (since 2026-11-24). Applies to `aurora-silicon/linux` now. Other repos (aura, mesa, u-boot, distribution repos) move to the same model one at a time; until a repo has moved, its README says which branch to target.
 
-Kind: hard rules where marked, otherwise defaults. Roles are defined in [`governance-and-roles.md`](governance-and-roles.md); the merge gate is [`merge-policy.md`](merge-policy.md); the hotfix path is [`hotfix.md`](hotfix.md). A repo's own `RELEASES.md` adds the build details for that repo and links back here for the rules (for the kernel: `linux/RELEASES.md`, pending in [linux#3054](https://github.com/aurora-silicon/linux/pull/3054)).
+Kind: hard rules where marked, otherwise defaults. Roles are defined in [`governance-and-roles.md`](governance-and-roles.md); the merge gate is [`merge-policy.md`](merge-policy.md); the hotfix path is [`hotfix.md`](hotfix.md); end-to-end release qualification is [`shipping-workflow.md`](shipping-workflow.md). A repo's own `RELEASES.md` adds the build details for that repo and links back here for the rules (for the kernel: `linux/RELEASES.md`, pending in [linux#3054](https://github.com/aurora-silicon/linux/pull/3054)).
 
 ## 1. One trunk: `main`
 
