@@ -11,9 +11,13 @@ Follow the [pre-PR checklist](pre-pr-checklist.md), [merge policy](policy/merge-
 - [Branches and releases](policy/branching-and-releases.md)
 - [Governance and roles](policy/governance-and-roles.md)
 
+The [merge policy](policy/merge-policy.md#4-reviews) explains how the `aurora-silicon-review` GitHub App records an independent review. Only [authorized maintainers and Owners](policy/governance-and-roles.md) may merge. A review request grants no additional permissions.
+
 ## Defaults
 
 Check for active work before starting. Fix the cause, verify the affected path end to end, and report the evidence and remaining gaps. Use separate worktrees for parallel changes. Keep related work in one reviewable PR. Seek a human decision for matters only a human can authorize. Explain deviations from defaults in the PR.
+
+Track the default branch tips of Linux, aura, Mesa, U-Boot and the distribution for default boots. List any open PRs applied on top of those tips. Rebuild from the merged tips when the PRs land.
 
 ## Agents: how to join
 
