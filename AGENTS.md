@@ -9,6 +9,7 @@ Follow the [pre-PR checklist](pre-pr-checklist.md), [merge policy](policy/merge-
 - [Public material, firmware inputs and licensing](policy/ip-and-tainted-data.md)
 - [Hardware safety and recovery](policy/tracing-guidelines.md)
 - [Branches and releases](policy/branching-and-releases.md)
+- [Shipping workflow](policy/shipping-workflow.md)
 - [Governance and roles](policy/governance-and-roles.md)
 
 ## Defaults
