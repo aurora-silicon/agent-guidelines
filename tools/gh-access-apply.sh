@@ -7,18 +7,25 @@ ORG=aurora-silicon
 MODE=dry; [ "${1:-}" = "--apply" ] && MODE=apply
 ONLY="${2:-}"
 LOG=${LOG:-./gh-access-apply-$(date +%Y%m%d-%H%M%S)-$MODE.log}
-CORE_ID=20734456; OMARCHY_ID=20734502; MAINT_ID=20872846
+CORE_ID=20734456; MAINT_ID=20872846
 
 # Tiers (verify a repo is live before adding it; see access-tiers.md)
 PRODUCT="linux mesa aura m1n1 u-boot aurora-installer aurora-platform aurora-distributions fedora-aurora alarm-aurora nixos-aurora omarchy-aurora speakerguardd alsa-ucm-conf-asahi asahi-audio gpubench agent-guidelines aurora-diag aurora-sep-userspace camera-denoise kbd-light upower xserver pipewire FFmpeg libva-v4l2_request fex macvdmtool tuxvdmtool aurora-bless mil-hwx-compiler vane splash aurora-steam-native aurora-lily aurora-xart aurora-neo-platform-config avd-fw capture-ns .github aurora-silicon.github.io"
-OMARCHY="linux mesa aura m1n1 u-boot aurora-installer alarm-aurora omarchy-aurora aurora-platform speakerguardd alsa-ucm-conf-asahi asahi-audio agent-guidelines gpubench"
+# Repos whose (disabled) mergers ruleset also lists Maintainers.
+MAINT_RULES="linux mesa aura m1n1 u-boot aurora-installer alarm-aurora omarchy-aurora aurora-platform speakerguardd alsa-ucm-conf-asahi asahi-audio agent-guidelines gpubench"
+# Write for the contributors team.
+CONTRIB="linux mesa aura fex aurora-installer aurora-platform aurora-distributions speakerguardd pipewire"
+# team:repo pairs, maintain. Parents (distros, projects, components) get no repos: children inherit them.
+TEAM_REPOS="arch-linux-arm:alarm-aurora debian-ubuntu:debian-aurora debian-ubuntu:ubuntu-aurora fedora:fedora-aurora nixos:nixos-aurora
+omarchy:omarchy-aurora omarchy:omarchy omarchy:omarchy-mac omarchy:omarchy-mac-installer omarchy:omarchy-pkgs omarchy:omarchy-mac-pkgs omarchy:omarchy-mac-pkgs-1 omarchy:omarchy-ane omarchy:omarchy-mlx
+glass:Glass glass:mu glass:mu_basecore glass:mu_plus glass:mu_silicon_arm_tiano lily:aurora-lily vane:vane mesa:mesa"
 # Workflows push to the default branch with GITHUB_TOKEN (cannot bypass rulesets): no branch rulesets yet.
 NO_BRANCH_RULES="aurora-distributions fedora-aurora alarm-aurora .github"
 # Workflows create release tags with GITHUB_TOKEN: no tag ruleset yet.
 NO_TAG_RULES="aurora-installer aurora-distributions fedora-aurora alarm-aurora nixos-aurora omarchy-aurora"
 # The 'mergers only' (restrict updates) ruleset makes every merge a bypass click, so it is kept but
-# DISABLED (2026-11-24 redesign): the merger gate is code-owner review (CODEOWNERS -> core + omarchy-mac
-# + aurora-maintainers).
+# DISABLED (2026-11-24 redesign): the merger gate is code-owner review (CODEOWNERS: core on every line,
+# plus the repo's own team or maintainers).
 # Set MERGERS_ENFORCEMENT=active only after the Owners decide to restore it.
 MERGERS_ENFORCEMENT=${MERGERS_ENFORCEMENT:-disabled}
 # No code-owner review, no last-push/stale rules (Owner decision 2026-11-24, merge train).
@@ -62,9 +69,9 @@ review_rules() { # $1 = 1: code-owner review + last-push + stale dismiss
   rules:[{type:"deletion"},{type:"non_fast_forward"},{type:"pull_request",parameters:{required_approving_review_count:1,
    dismiss_stale_reviews_on_push:$s,require_code_owner_review:$s,require_last_push_approval:$s,
    required_review_thread_resolution:false}}]}'; }
-merger_rules() { # $1 = include omarchy-mac + aurora-maintainers (same rights)
+merger_rules() { # $1 = include maintainers
   local b=$BYPASS_PR_CORE
-  [ "$1" = 1 ] && b=$(jq -c --argjson id $OMARCHY_ID --argjson m $MAINT_ID '.+[{actor_id:$id,actor_type:"Team",bypass_mode:"pull_request"},{actor_id:$m,actor_type:"Team",bypass_mode:"pull_request"}]' <<<"$b")
+  [ "$1" = 1 ] && b=$(jq -c --argjson m $MAINT_ID '.+[{actor_id:$m,actor_type:"Team",bypass_mode:"pull_request"}]' <<<"$b")
   jq -n --argjson b "$b" --arg en "$MERGERS_ENFORCEMENT" '{name:"default branch: mergers only (Core, Omarchy Mac)",target:"branch",enforcement:$en,
   conditions:{ref_name:{include:["~DEFAULT_BRANCH"],exclude:[]}}, bypass_actors:$b, rules:[{type:"update"}]}'; }
 tag_rules() { jq -n '{name:"release tags: v* aurora-* (owners only)",target:"tag",enforcement:"active",
@@ -73,15 +80,20 @@ tag_rules() { jq -n '{name:"release tags: v* aurora-* (owners only)",target:"tag
   rules:[{type:"creation"},{type:"update"},{type:"deletion"},{type:"non_fast_forward"}]}'; }
 
 log "start (log $LOG)"
+# Maintainers: maintain on every repo, private ones included. Temporary advisory forks refuse team grants.
+have=$(gh api "orgs/$ORG/teams/maintainers/repos?per_page=100" --paginate --jq '.[]|select(.role_name=="maintain" or .role_name=="admin")|.name') || { log "ERROR: cannot list maintainers' repos"; exit 1; }
+for r in $(gh api "orgs/$ORG/repos?per_page=100" --paginate --jq '.[]|select(.archived|not)|.name' | grep -v -- '-ghsa-'); do
+  [ -n "$ONLY" ] && ! inlist $r $ONLY && continue
+  inlist $r $have || team_perm $r maintainers maintain
+done
+for r in $CONTRIB; do [ -n "$ONLY" ] && ! inlist $r $ONLY || team_perm $r contributors push; done
+for p in $TEAM_REPOS; do [ -n "$ONLY" ] && ! inlist ${p#*:} $ONLY || team_perm ${p#*:} ${p%%:*} maintain; done
 for r in $PRODUCT; do
   [ -n "$ONLY" ] && ! inlist $r $ONLY && continue
   vis=$(gh api repos/$ORG/$r --jq '.visibility+" "+(.archived|tostring)')
   [ "$vis" = "public false" ] || { log "$r: SKIP ($vis)"; continue; }
   team_perm $r core admin
-  team_perm $r aurora-dev push
-  inlist $r $OMARCHY && team_perm $r omarchy-mac maintain
-  inlist $r $OMARCHY && team_perm $r aurora-maintainers maintain  # same repos and role as Omarchy Mac
-  om=0; inlist $r $OMARCHY && om=1
+  om=0; inlist $r $MAINT_RULES && om=1
   if [ $r = linux ]; then
     # add Core team (PR-only) to the hand-made trunk ruleset's bypass list
     cur=$(gh api repos/$ORG/linux/rulesets/27977956)
