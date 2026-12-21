@@ -16,6 +16,14 @@ The change works on every Mac that has the hardware.
 - Prove the change on every Mac you have that contains the block, not only the one you wrote it for. Ask for test runs on the ones you don't have.
 - **Chicken and egg:** if the property must first come from the boot loader or DT, land that side first. The consumer reads it with today's behaviour as the fallback when it is absent, and the fallback is removed after a release has carried the property.
 
+## Idiomatic Linux kernel design (default)
+
+- Study comparable upstream drivers before introducing new mechanisms.
+- Prefer established subsystem interfaces over private infrastructure.
+- Keep hardware-specific operations in the appropriate provider driver. Describe wiring and capabilities through standard device-tree bindings.
+- Choose the simplest implementation that meets demonstrated correctness, reliability and performance requirements.
+- Explain departures from established conventions, including hardware constraints or measured performance benefits.
+
 ## No hacks (hard)
 
 - Works on the **default kernel command line**: no new cmdline or module parameters, environment variables or manual steps needed for a feature to work.
