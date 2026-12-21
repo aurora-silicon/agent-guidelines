@@ -1,6 +1,6 @@
 # Welcome, Maintainers
 
-You're maintainers here (Omarchy Mac or Aurora Maintainers; both teams hold the same rights). You review and merge pull requests on the repositories Omarchy ships and consumes: linux, mesa, aura, m1n1, u-boot, aurora-installer, aurora-platform, alarm-aurora, omarchy-aurora, speakerguardd, alsa-ucm-conf-asahi, asahi-audio and gpubench ([access tiers](../policy/access-tiers.md)). Your approval counts fully, and once a PR meets the merge policy you press the button. You don't need to ask anyone first.
+You review and merge pull requests here. Maintainers do that across the project; members of a repo team (a distribution, project or component) do it on that team's repositories ([access tiers](../policy/access-tiers.md) lists them). Your approval counts wherever the repo's CODEOWNERS lists your team, and once a PR meets the merge policy you press the button. You don't need to ask anyone first.
 
 This page is day one. The full rules are in this repo; where this page is short, they win.
 
@@ -14,7 +14,7 @@ This page is day one. The full rules are in this repo; where this page is short,
 
 ## What you can do
 
-- **Review, approve and merge** PRs from anyone (Owners, Core, Aurora Dev, agents) once the merge policy holds.
+- **Review, approve and merge** PRs from anyone (Owners, Core, the Contributors team, agents) once the merge policy holds.
 - **Triage**: label, assign, request reviewers, close duplicates and superseded PRs.
 - **Push branches**: `feat/<topic>`, `fix/<topic>`, `wip/<topic>`; open PRs into `main`.
 - **Re-run CI and dispatch workflows**, including an edge or nightly rebuild.
@@ -29,11 +29,11 @@ A PR merges as soon as it has:
 
 1. green CI (mesa has no CI gate; there the hardware row is the gate),
 2. a **hardware row at the PR head**: the change ran on the Mac it targets (plus one other Mac with the same block for shared code), with the result written in the PR; or "no runtime change" for docs and CI-only changes,
-3. **one approving review** from a Core, Omarchy Mac or Aurora Maintainers member other than the author, with no blocking finding.
+3. **one approving review** from a member of Core, Maintainers or the repo's own team other than the author, with no blocking finding.
 
 Merge it that same hour. Nits become follow-up PRs. On linux use a merge commit (squash and rebase are disabled). You may merge your own PR once someone else approved it.
 
-**Aurora Dev PRs:** Aurora Dev members develop on branches and open PRs, but GitHub doesn't let them merge into default branches. A ready Aurora Dev PR waits for you or Core: merging it is the point of the role.
+**Contributors team PRs:** its members develop on branches and open PRs, but GitHub doesn't let them merge into default branches. A ready Contributors team PR waits for you or Core: merging it is the point of the role.
 
 Changes to `.github/`, `arch/arm64/configs/aurora_defconfig`, `RELEASES.md` or `CONTRIBUTING.md` on linux, and every PR in this repo, also need an Owner's review (CODEOWNERS).
 
@@ -59,7 +59,7 @@ Bug reports from your users: an issue in the repo concerned, one issue per Mac, 
 
 ## Reviewer rotation
 
-PRs request Core, Omarchy Mac and Aurora Maintainers reviews automatically (CODEOWNERS). Each day one Core member and one Omarchy Mac or Aurora Maintainers member are first responders: sweep the open PRs in your repos, review what's ready, merge what meets the gate, and say FINISH / HOLD / CLOSE on the rest ([handbook, section 8](../policy/review-and-merge-handbook.md#8-triage-outcomes)). Agree the order in the maintainers' Discord channel; if you can't take a day, swap it there. GPU changes (`drivers/gpu/drm/asahi`, Mesa `src/asahi`): ask the GPU code owner (CODEOWNERS) for a review when the change is non-trivial.
+PRs request Core, Maintainers and repo team reviews automatically (CODEOWNERS). Each day one Core member and one Maintainers or repo team member are first responders: sweep the open PRs in your repos, review what's ready, merge what meets the gate, and say FINISH / HOLD / CLOSE on the rest ([handbook, section 8](../policy/review-and-merge-handbook.md#8-triage-outcomes)). Agree the order in the maintainers' Discord channel; if you can't take a day, swap it there. GPU changes (`drivers/gpu/drm/asahi`, Mesa `src/asahi`): ask the GPU code owner (CODEOWNERS) for a review when the change is non-trivial.
 
 ## Starter queue
 
@@ -74,7 +74,7 @@ Open PRs in your repos that need a first review (as of 2026-11-24; check the PR'
 | [asahi-audio#37](https://github.com/aurora-silicon/asahi-audio/pull/37) | audio, J415 | small microphone gain change |
 | [asahi-audio#36](https://github.com/aurora-silicon/asahi-audio/pull/36) | audio, WirePlumber | let the built-in card power off when unused |
 | [mesa#906](https://github.com/aurora-silicon/mesa/pull/906) | rusticl | small: device discovery alias |
-| [mesa#877](https://github.com/aurora-silicon/mesa/pull/877) | compiler | Aurora Dev PR: trims unused load channels |
+| [mesa#877](https://github.com/aurora-silicon/mesa/pull/877) | compiler | trims unused load channels |
 | [mesa#905](https://github.com/aurora-silicon/mesa/pull/905) | Borealis | per-pipeline robustness fix |
 | [linux#3055](https://github.com/aurora-silicon/linux/pull/3055) | GPU, M2 | firmware progress checks; CI green |
 | [linux#2981](https://github.com/aurora-silicon/linux/pull/2981) | GPU, M5 | CI green |
