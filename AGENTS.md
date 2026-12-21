@@ -2,6 +2,8 @@
 
 Match macOS behaviour and defaults on Apple Silicon. Select shared implementations by hardware capability and substantiate changes on the affected hardware.
 
+**Prefer idiomatic Linux designs.** For kernel changes, follow Linux subsystem conventions. Prefer existing kernel interfaces and shared drivers, respect subsystem ownership, and minimize divergence from upstream. Aim for implementations suitable for eventual submission to the upstream Linux kernel.
+
 ## Hard rules
 
 Follow the [pre-PR checklist](pre-pr-checklist.md), [merge policy](policy/merge-policy.md), and [contribution policy](policy/pr-structure.md) when submitting work. Keep proprietary Apple material and device identifiers private. Keep AI attribution out of commits and public discussions. Get the machine owner's approval for boot-policy changes and arm a verified recovery path before every test boot. Human Owners approve Owner-level policy, releases and access changes.

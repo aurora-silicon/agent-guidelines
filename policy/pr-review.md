@@ -12,6 +12,8 @@ Verdict first, short, the rest folded. Whoever merges next should know from the 
 <details><summary>Evidence</summary> what you ran or read </details>
 ```
 
+**Architectural review.** For kernel changes, consider whether a simpler or more idiomatic Linux implementation exists. When suggesting an alternative, identify a concrete upstream precedent or interface and explain its benefits and trade-offs. Architectural preferences are non-blocking unless they expose an existing blocking issue. Preserve demonstrated performance gains.
+
 ## Rules
 
 1. **One verdict** (hard rule):
