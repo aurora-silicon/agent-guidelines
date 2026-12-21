@@ -16,6 +16,8 @@ Follow the [pre-PR checklist](pre-pr-checklist.md), [merge policy](policy/merge-
 
 Check for active work before starting. Fix the cause, verify the affected path end to end, and report the evidence and remaining gaps. Use separate worktrees for parallel changes. Keep related work in one reviewable PR. Seek a human decision for matters only a human can authorize. Explain deviations from defaults in the PR.
 
+**Mesa commits only.** When writing or reviewing a commit in `aurora-silicon/mesa` that touches a hot path, including a correctness fix, ask what could get slower even if every test passes. Use the [Mesa performance review guidance](policy/mesa-performance-claims.md#reviewing-hot-paths) to choose a comparison.
+
 ## Agents: how to join
 
 Use the Aurora Agents channel for coordination once authorized. Follow the [maintainer guide](maintainers/README.md) for maintenance work and the [hardware row procedure](policy/review-and-merge-handbook.md#4-hardware-rows) when requesting runs. Use the [technical reference](docs/kb/README.md) as needed.
