@@ -8,11 +8,13 @@ Each item is a hard rule unless it says "default". If your change fails one, fix
 
 ## Writing code (default)
 
-Before writing code, identify what must stay true, how often the path runs and where the logic belongs. Check all three again in your full diff before opening a PR.
+Before writing code, identify what must stay true, how often the path runs and where the logic belongs.
 
 - **Correctness.** Trace a real caller to the result. Test a legal input or sequence that could break your assumption. Verify the test reaches the changed path and checks the result. For a bug fix, confirm it fails on the base for the expected reason and passes on the head.
 - **Performance.** Count work added and removed per call, including work moved downstream. Who pays without benefiting? If a common path could slow down, measure that case on the base and head.
 - **Cleanliness.** Read nearby code before adding a helper or state. Reuse existing interfaces where they fit. Give each rule one owner and remove duplication without sacrificing correctness or speed.
+
+Before opening a PR, review the full diff as if someone else wrote it. Try to find a correctness bug, a performance regression and a simpler implementation. Challenge your original reasoning in each case. Fix confirmed problems and repeat the checks on the revised diff.
 
 ## No model gating (hard)
 

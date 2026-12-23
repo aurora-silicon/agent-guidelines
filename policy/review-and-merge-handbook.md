@@ -28,7 +28,7 @@ Then merge **within the hour**. Nits never hold a merge; they become follow-up P
 
 ## 3. How to review
 
-Read the whole diff. For every code change, check **all three**.
+Read the whole diff. Form your own assessment from the code before reading the author's justification or previous reviewers' conclusions. For every code change, check **all three**.
 
 - **Correctness.** Follow a real caller through to the consumer. Pick a legal sequence that could break an assumption and trace it through both versions. What else did a removed check, wait or flush protect? What protects it now?
 - **Performance.** Count work added and removed, including work pushed downstream. How often does it happen? Who pays without benefiting? Distinguish extra operations from a measured slowdown.
