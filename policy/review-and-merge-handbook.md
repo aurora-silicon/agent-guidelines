@@ -28,7 +28,17 @@ Then merge **within the hour**. Nits never hold a merge; they become follow-up P
 
 ## 3. How to review
 
-Read the whole diff. Your job is to try to break it, quickly.
+Read the whole diff. Form your own assessment from the code before reading the author's justification or previous reviewers' conclusions. For every code change, check **all three**.
+
+- **Correctness.** Follow a real caller through to the consumer. Pick a legal sequence that could break an assumption and trace it through both versions. What else did a removed check, wait or flush protect? What protects it now?
+- **Performance.** Count work added and removed, including work pushed downstream. How often does it happen? Who pays without benefiting? Distinguish extra operations from a measured slowdown.
+- **Cleanliness.** Compare nearby implementations. Does the change duplicate a rule, split ownership or add state that can drift out of sync? Look for a simpler way that preserves behaviour and performance.
+
+Try to disprove each finding. Would the author's tests catch the failure? Reviewers don't compile. Ask the author for a targeted test if needed. That request alone doesn't block the PR.
+
+On approval, briefly cover all three in **Checked**, including the riskiest case you traced and what makes it safe.
+
+For every PR, check the following.
 
 1. **No copyrighted Apple material (hard).** No verbatim Apple code, decompiled or disassembled listings, copied symbol dumps, firmware or tuning files anywhere in the diff (source, tools, tests, kits). RE-derived drivers and interface layouts written as our own code with named fields are welcome; a pasted listing or unexplained table copied from a binary is a stop. ADT/DT values read from a machine are hardware facts and fine. [`ip-and-tainted-data.md`](ip-and-tainted-data.md)
 2. **No gates, no hacks (hard).** No `if chip == …`, board or firmware-version checks where a DT/ADT property, compatible or capability bit can decide. No new command-line or module parameters, sleeps over races, magic depths or "set X=1 to enable". Pre-PR checklist: [no model gating](../pre-pr-checklist.md#no-model-gating-hard), [no hacks](../pre-pr-checklist.md#no-hacks-hard).
