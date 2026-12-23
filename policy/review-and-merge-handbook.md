@@ -28,15 +28,15 @@ Then merge **within the hour**. Nits never hold a merge; they become follow-up P
 
 ## 3. How to review
 
-Read the whole diff. For code changes, try to break the implementation.
+Read the whole diff. For every code change, check **all three**.
 
-- **Read beyond the diff.** Follow a real caller through the changed code to the consumer. Understand why the old code worked the way it did.
-- **Find a counterexample.** What must be true for the change to work? Pick a legal input or sequence that could violate that assumption. Trace it through both versions, including what happens just before and after the author's example.
-- **Account for what was removed.** What else did that check, wait or flush protect? What protects it now?
-- **Try to disprove your finding.** Look for a caller, invariant or later operation that rules out the failure.
-- **Check the evidence.** Would the author's tests catch that specific failure? Reviewers don't compile. Ask the author for a targeted test if needed. That request alone doesn't block the PR.
+- **Correctness.** Follow a real caller through to the consumer. Pick a legal sequence that could break an assumption and trace it through both versions. What else did a removed check, wait or flush protect? What protects it now?
+- **Performance.** Count work added and removed, including work pushed downstream. How often does it happen? Who pays without benefiting? Distinguish extra operations from a measured slowdown.
+- **Cleanliness.** Compare nearby implementations. Does the change duplicate a rule, split ownership or add state that can drift out of sync? Look for a simpler way that preserves behaviour and performance.
 
-When approving a code change, briefly explain the riskiest case you traced and what makes it safe.
+Try to disprove each finding. Would the author's tests catch the failure? Reviewers don't compile. Ask the author for a targeted test if needed. That request alone doesn't block the PR.
+
+On approval, briefly cover all three in **Checked**, including the riskiest case you traced and what makes it safe.
 
 For every PR, check the following.
 
