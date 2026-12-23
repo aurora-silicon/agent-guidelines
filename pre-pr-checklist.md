@@ -6,6 +6,14 @@ Each item is a hard rule unless it says "default". If your change fails one, fix
 
 **Open the PR ready for review, not as a draft,** once the code is finished and builds. Hardware rows you can't run yourself (other Macs, peer boards) go under **Not yet** and are requested as described in [`policy/merge-policy.md`](policy/merge-policy.md) section 3; a missing row never makes a PR a draft. Reviewers and the readiness bot skip drafts, so a draft waits for nobody. Use a draft only while the code itself is unfinished, say in the PR what is left, and mark it ready as soon as it isn't.
 
+## Writing code (default)
+
+Before writing code, identify what must stay true, how often the path runs and where the logic belongs. Check all three again in your full diff before opening a PR.
+
+- **Correctness.** Trace a real caller to the result. Test a legal input or sequence that could break your assumption. Verify the test reaches the changed path and checks the result. For a bug fix, confirm it fails on the base for the expected reason and passes on the head.
+- **Performance.** Count work added and removed per call, including work moved downstream. Who pays without benefiting? If a common path could slow down, measure that case on the base and head.
+- **Cleanliness.** Read nearby code before adding a helper or state. Reuse existing interfaces where they fit. Give each rule one owner and remove duplication without sacrificing correctness or speed.
+
 ## No model gating (hard)
 
 The change works on every Mac that has the hardware.
