@@ -28,7 +28,17 @@ Then merge **within the hour**. Nits never hold a merge; they become follow-up P
 
 ## 3. How to review
 
-Read the whole diff. Your job is to try to break it, quickly.
+Read the whole diff. For code changes, try to break the implementation.
+
+- **Read beyond the diff.** Follow a real caller through the changed code to the consumer. Understand why the old code worked the way it did.
+- **Find a counterexample.** What must be true for the change to work? Pick a legal input or sequence that could violate that assumption. Trace it through both versions, including what happens just before and after the author's example.
+- **Account for what was removed.** What else did that check, wait or flush protect? What protects it now?
+- **Try to disprove your finding.** Look for a caller, invariant or later operation that rules out the failure.
+- **Check the evidence.** Would the author's tests catch that specific failure? Reviewers don't compile. Ask the author for a targeted test if needed. That request alone doesn't block the PR.
+
+When approving a code change, briefly explain the riskiest case you traced and what makes it safe.
+
+For every PR, check the following.
 
 1. **No copyrighted Apple material (hard).** No verbatim Apple code, decompiled or disassembled listings, copied symbol dumps, firmware or tuning files anywhere in the diff (source, tools, tests, kits). RE-derived drivers and interface layouts written as our own code with named fields are welcome; a pasted listing or unexplained table copied from a binary is a stop. ADT/DT values read from a machine are hardware facts and fine. [`ip-and-tainted-data.md`](ip-and-tainted-data.md)
 2. **No gates, no hacks (hard).** No `if chip == …`, board or firmware-version checks where a DT/ADT property, compatible or capability bit can decide. No new command-line or module parameters, sleeps over races, magic depths or "set X=1 to enable". Pre-PR checklist: [no model gating](../pre-pr-checklist.md#no-model-gating-hard), [no hacks](../pre-pr-checklist.md#no-hacks-hard).
