@@ -6,8 +6,9 @@ Match macOS behaviour and defaults on Apple Silicon. Select shared implementatio
 
 ## Hard rules
 
-Follow the [pre-PR checklist](pre-pr-checklist.md), [merge policy](policy/merge-policy.md), and [contribution policy](policy/pr-structure.md) when submitting work. Keep proprietary Apple material and device identifiers private. Keep AI attribution out of commits and public discussions. Get the machine owner's approval for boot-policy changes and arm a verified recovery path before every test boot. Human Owners approve Owner-level policy, releases and access changes.
+Follow the [pre-PR checklist](pre-pr-checklist.md), [merge policy](policy/merge-policy.md), [adversarial security review policy](policy/adversarial-security-review.md), and [contribution policy](policy/pr-structure.md) when submitting or reviewing work. Keep proprietary Apple material and device identifiers private. Keep AI attribution out of commits and public discussions. Get the machine owner's approval for boot-policy changes and arm a verified recovery path before every test boot. Human Owners approve Owner-level policy, releases, security-quarantined paths, and access changes.
 
+- [Adversarial security review and isolated audit](policy/adversarial-security-review.md)
 - [Public material, firmware inputs and licensing](policy/ip-and-tainted-data.md)
 - [Hardware safety and recovery](policy/tracing-guidelines.md)
 - [Branches and releases](policy/branching-and-releases.md)
