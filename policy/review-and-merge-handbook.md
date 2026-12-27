@@ -34,6 +34,10 @@ Read the whole diff. Form your own assessment from the code before reading the a
 - **Performance.** Count work added and removed, including work pushed downstream. How often does it happen? Who pays without benefiting? Distinguish extra operations from a measured slowdown.
 - **Cleanliness.** Compare nearby implementations. Does the change duplicate a rule, split ownership or add state that can drift out of sync? Look for a simpler way that preserves behaviour and performance.
 
+For kernel changes, independently check the upstream form of the changed logic. Trace claims about overflow or other edge cases to a reachable input and performance claims to a measurement. When suggesting a simpler expression or helper, show the replacement and a verified upstream symbol or location. Check that it preserves the relevant invariants and performance. Equivalent rewrites are [non-blocking](merge-policy.md#2-blocking-findings).
+
+Read the [commit sequence](commits-and-performance.md#3-commits) as well as the final diff. Can each subsystem review its part? For imports, verify the source and that the target still needs the change. For complete rewrites, check the original contributors are credited.
+
 Try to disprove each finding. Would the author's tests catch the failure? Reviewers don't compile. Ask the author for a targeted test if needed. That request alone doesn't block the PR.
 
 On approval, briefly cover all three in **Checked**, including the riskiest case you traced and what makes it safe.

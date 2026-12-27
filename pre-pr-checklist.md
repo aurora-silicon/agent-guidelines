@@ -12,7 +12,7 @@ Before writing code, identify what must stay true, how often the path runs and w
 
 - **Correctness.** Trace a real caller to the result. Test a legal input or sequence that could break your assumption. Verify the test reaches the changed path and checks the result. For a bug fix, confirm it fails on the base for the expected reason and passes on the head.
 - **Performance.** Count work added and removed per call, including work moved downstream. Who pays without benefiting? If a common path could slow down, measure that case on the base and head.
-- **Cleanliness.** Read nearby code before adding a helper or state. Reuse existing interfaces where they fit. Give each rule one owner and remove duplication without sacrificing correctness or speed.
+- **Cleanliness.** Read nearby code before adding a helper or state. Reuse existing interfaces where they fit. Give each invariant one owner. A little familiar boilerplate can be clearer than a wrapper. Introduce a helper when it captures a meaningful operation, invariant or responsibility. Preserve correctness and speed.
 
 Before opening a PR, review the full diff as if someone else wrote it. Try to find a correctness bug, a performance regression and a simpler implementation. Challenge your original reasoning in each case. Fix confirmed problems and repeat the checks on the revised diff.
 
@@ -28,11 +28,13 @@ The change works on every Mac that has the hardware.
 
 ## Idiomatic Linux kernel design (default)
 
-- Study comparable upstream drivers before introducing new mechanisms.
+- Before writing code, read the corresponding function or a comparable caller in the upstream base. Look beyond the local fork. Match how the subsystem handles calculations, bounds, locking, lifetimes and errors.
+- Before adding an unusual check or calculation, trace a legal input through the caller. For example, before using custom rounding to avoid overflow, check how large the caller's length can be and which page size applies. Explain the reachable case, hardware constraint or measurement behind a departure in the commit message.
+- Before hardware testing, compare the changed logic with upstream again. If an existing interface now covers it, retire the redundant downstream logic. Keep unrelated cleanup separate.
 - Prefer established subsystem interfaces over private infrastructure.
 - Keep hardware-specific operations in the appropriate provider driver. Describe wiring and capabilities through standard device-tree bindings.
 - Choose the simplest implementation that meets demonstrated correctness, reliability and performance requirements.
-- Explain departures from established conventions, including hardware constraints or measured performance benefits.
+- Organize the [commits](policy/commits-and-performance.md#3-commits) before sharing the branch so each subsystem can review its part.
 
 ## No hacks (hard)
 

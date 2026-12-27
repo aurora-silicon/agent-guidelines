@@ -37,8 +37,11 @@ To deviate from this section you need a hardware reason, stated in the PR.
 ## 3. Commits
 
 - One logical change per commit. Refactors and behaviour changes are separate commits.
+- For kernel series, separate generic infrastructure, architecture support and driver consumers where each change makes sense on its own. Keep each step buildable and bisectable. Explain dependencies and the problem in terms the receiving subsystem understands.
+- Before importing a kernel patch, check the upstream base and target branch for the change. Confirm matches against current code, since a patch may have been reverted or superseded. Preserve the source commit identity (use `git cherry-pick -x` for a direct pick) and explain in PR Details why the patch is needed now. At the next upstream update, prefer upstream's implementation and explain any remaining difference.
 - Plain, descriptive subject. The message explains the code and its testing, not internal process, reviews or holds.
 - Build hardware values from named, commented fields. No bare hex that only makes sense because it matches an Apple firmware word ([`ip-and-tainted-data.md`](ip-and-tainted-data.md)).
 - **Hard rule: human identity only.** Every commit has a `Signed-off-by` (DCO) from the human responsible. Agents never co-author, sign off or co-commit: no `Co-Authored-By`, no agent `Signed-off-by`, no `Assisted-by`, no session trailers. PR text carries no AI attribution either ([`pr-structure.md`](pr-structure.md)).
 - **Hard rule: preserve authorship.** Carry third-party commits unchanged (cherry-pick or merge; never squash, never re-author). Your fixes are separate commits on top.
+- For a complete rewrite based on someone's work, credit each original contributor in the commit body using `Based on work by Firstname Lastname <email>` with their published name and address. Keep the rewrite author's own sign-off. This credit does not replace authorship for carried or adapted patches.
 - **Hard rule: no force pushes to shared branches** (an author fixing their own PR's commit metadata is the one exception, see [`branching-and-releases.md`](branching-and-releases.md#2-branch-names)).

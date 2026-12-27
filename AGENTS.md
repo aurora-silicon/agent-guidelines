@@ -2,7 +2,7 @@
 
 Match macOS behaviour and defaults on Apple Silicon. Select shared implementations by hardware capability and substantiate changes on the affected hardware.
 
-**Prefer idiomatic Linux designs.** For kernel changes, follow Linux subsystem conventions. Prefer existing kernel interfaces and shared drivers, respect subsystem ownership, and minimize divergence from upstream. Aim for implementations suitable for eventual submission to the upstream Linux kernel.
+**Write kernel code for upstream maintainers.** Before implementing or reviewing a change, find how the upstream subsystem handles the same operation, down to individual expressions. Prefer established interfaces and shared drivers. Keep the difference from upstream small and organize it into independently reviewable patches. Follow the [kernel author checks](pre-pr-checklist.md#idiomatic-linux-kernel-design-default) before hardware testing and the [review checks](policy/review-and-merge-handbook.md#3-how-to-review) on the resulting series.
 
 ## Hard rules
 
