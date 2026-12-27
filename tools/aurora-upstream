@@ -25,9 +25,11 @@ def diff(before, after, *options, paths=()):
                *options, before, after, '--', *paths)
 
 
-def history(before, after, paths):
-    return git('log', '--no-merges', '--format=%H', before + '..' + after,
-               '--', *paths).decode().splitlines()
+def history(before, after, paths, fmt):
+    # Include merged side histories but skip snapshots at shallow boundaries.
+    return git('log', '--full-history', '--min-parents=1', '--no-merges',
+               '-z', '--format=' + fmt, before + '..' + after, '--', *paths
+               ).decode(errors='replace').rstrip('\0').split('\0')
 
 
 def patch_ids(revs):
@@ -44,25 +46,24 @@ def patch_ids(revs):
 
 
 def imports(base, head, paths, since):
-    local = history(base, head, paths)
-    other = history(since, base, paths) if since else []
-    print(f'Non-merge commits touching selected paths: {len(local)} downstream')
+    other = list(filter(None, history(since, base, paths, '%H'))) if since else []
     if since:
         print(f'Upstream comparison: {since}..{base} ({len(other)} commits)')
     if git('rev-parse', '--is-shallow-repository').strip() == b'true':
         print('Shallow checkout. History and matches may be incomplete.')
     print('Candidates only. Check the tree diff for reverts and superseding changes.')
     sources = {}
-    messages = git('log', '--no-merges', '-z', '--format=%H%n%B',
-                   base + '..' + head, '--', *paths)
-    for record in messages.decode(errors='replace').rstrip('\0').split('\0'):
+    local = []
+    for record in history(base, head, paths, '%H%n%B'):
         if not record:
             continue
         sha, message = record.split('\n', 1)
+        local.append(sha)
         refs = re.findall(r'(?im)^(?:\(cherry picked from commit |commit )'
                           r'([0-9a-f]{7,64})(?:\)| upstream\.?)\s*$', message)
         if refs:
             sources[sha] = ','.join(refs)
+    print(f'Single-parent commits touching selected paths: {len(local)} downstream')
     # Bound memory when a subsystem has long history.
     ids = defaultdict(list)
     for group in (local, other):

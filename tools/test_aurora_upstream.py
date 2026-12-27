@@ -81,6 +81,16 @@ class UpstreamTest(unittest.TestCase):
         self.assertIn('second', out)
         self.assertEqual(out.count('mm/a file'), 2)
 
+    def test_side_history_hidden_by_merge(self):
+        self.git('switch', '-qc', 'side')
+        side = self.change('temporary', 'temporary fix')
+        self.git('switch', '-q', 'topic')
+        repeat = self.change('temporary', 'second copy')
+        self.git('merge', '-q', '--no-ff', '--no-edit', 'side')
+        out = self.run_tool('imports', 'mm')
+        self.assertIn('downstream=' + side[:12], out)
+        self.assertIn('downstream=' + repeat[:12], out)
+
     def test_invalid_revision(self):
         self.run_tool('review', 'missing-commit', success=False)
 

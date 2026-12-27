@@ -20,8 +20,10 @@ aurora-upstream review --target origin/main HEAD
 * **diff** shows the net change between the upstream tree and HEAD.
   Use `--head REF` for another committed version. Paths are literal and
   relative to the current directory.
-* **imports** shows source markers and possible repeats among non-merge
-  commits in the selected path history. With `--since REF` it also compares
+* **imports** shows source markers and possible repeats among single-parent
+  commits in the full selected path history, including side branches that
+  a normal path log can hide. Root commits and shallow boundaries lack
+  a parent for comparison and are skipped. With `--since REF` it also compares
   patches from `REF..BASE`. Use an earlier upstream tag or commit present
   locally. Keep paths and history narrow for speed. Matching uses stable Git
   patch IDs over whole commits, even if only one file selected the commit.
