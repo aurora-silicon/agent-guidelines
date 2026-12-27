@@ -27,7 +27,7 @@ def diff(before, after, *options, paths=()):
 
 def history(before, after, paths, fmt):
     # Include merged side histories but skip snapshots at shallow boundaries.
-    return git('log', '--full-history', '--min-parents=1', '--no-merges',
+    return git('log', '--no-show-signature', '--full-history', '--min-parents=1', '--no-merges',
                '-z', '--format=' + fmt, before + '..' + after, '--', *paths
                ).decode(errors='replace').rstrip('\0').split('\0')
 
@@ -36,13 +36,20 @@ def patch_ids(revs):
     """Compare entire patches even when the path argument selected a commit."""
     matches = defaultdict(list)
     if revs:
-        patches = git('show', '--no-ext-diff', '--no-textconv', '--no-renames',
+        patches = git('show', '--no-show-signature', '--no-ext-diff', '--no-textconv', '--no-renames',
                       '--format=commit %H', '--no-color', '--patch', '--stdin',
                       data=('\n'.join(revs) + '\n').encode())
         for line in git('patch-id', '--stable', data=patches).decode().splitlines():
             patch, sha = line.split()
             matches[patch].append(sha)
     return matches
+
+
+SOURCE_LINES = (
+    re.compile(r'\(cherry picked from commit ([0-9a-f]{7,64})(?: in .+)?\)', re.I),
+    re.compile(r'commit ([0-9a-f]{7,64}) upstream\.?', re.I),
+    re.compile(r'\[\s*upstream commit ([0-9a-f]{7,64})\s*\]', re.I),
+)
 
 
 def imports(base, head, paths, since):
@@ -59,8 +66,8 @@ def imports(base, head, paths, since):
             continue
         sha, message = record.split('\n', 1)
         local.append(sha)
-        refs = re.findall(r'(?im)^(?:\(cherry picked from commit |commit )'
-                          r'([0-9a-f]{7,64})(?:\)| upstream\.?)\s*$', message)
+        refs = [match.group(1) for line in message.splitlines()
+                for pattern in SOURCE_LINES if (match := pattern.fullmatch(line.strip()))]
         if refs:
             sources[sha] = ','.join(refs)
     print(f'Single-parent commits touching selected paths: {len(local)} downstream')
@@ -83,7 +90,7 @@ def imports(base, head, paths, since):
         if sha in sources or sha in hints:
             items = ['source=' + sources[sha]] if sha in sources else []
             print(sha[:12], *items, *hints.get(sha, []))
-    print(f'Source markers: {len(sources)}. Downstream commits with matching patches: {len(hints)}.')
+    print(f'Commits with source markers: {len(sources)}. Downstream commits with matching patches: {len(hints)}.')
     sys.stdout.flush()
     sys.stdout.buffer.write(diff(base, head, '--stat', paths=paths))
 

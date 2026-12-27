@@ -91,6 +91,15 @@ class UpstreamTest(unittest.TestCase):
         self.assertIn('downstream=' + side[:12], out)
         self.assertIn('downstream=' + repeat[:12], out)
 
+    def test_stable_and_annotated_sources(self):
+        self.git('config', 'log.showSignature', 'true')
+        sha = self.change('backport', f'fix\n\n[ Upstream commit {self.up} ]\n'
+                          f'commit {self.root} upstream.\n'
+                          f'(cherry picked from commit {self.pick} in topic)')
+        out = self.run_tool('imports', '--since', self.root, 'mm')
+        self.assertIn(f'{sha[:12]} source={self.up},{self.root},{self.pick}', out)
+        self.assertIn('Commits with source markers: 2.', out)
+
     def test_invalid_revision(self):
         self.run_tool('review', 'missing-commit', success=False)
 
