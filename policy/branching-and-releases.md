@@ -39,6 +39,7 @@ Do not build long chains of PRs stacked on each other. If you must stack, retarg
 
 - **Stable point releases** of the current upstream base (for example `7.3.y`) are merged into `main` weekly through a PR, and at once when they carry security fixes.
 - **A new upstream version** (for example 7.4) is done on one branch, `rebase/v7.4`, opened as a PR into `main`. It is built and fleet-tested like any other change and merged when it passes. Only fixes needed for the rebase itself go on that branch; nobody stacks other work on it. `main` is never rebased in place.
+- **Per-subsystem cleanup on upstream upgrades.** Drop every commit already present in the new upstream base (no stale upstream cherry-picks carried forward) and clean up and rebase independent subsystem patch series separately (for example, keeping orthogonal `mm/` topics such as `execmem` and `subpage` on distinct, reviewable series) before integrating them cleanly.
 
 ## 3. Release channels
 

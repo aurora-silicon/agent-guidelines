@@ -2,7 +2,7 @@
 
 Match macOS behaviour and defaults on Apple Silicon. Select shared implementations by hardware capability and substantiate changes on the affected hardware.
 
-**Prefer idiomatic Linux designs.** For kernel changes, follow Linux subsystem conventions. Prefer existing kernel interfaces and shared drivers, respect subsystem ownership, and minimize divergence from upstream. Aim for implementations suitable for eventual submission to the upstream Linux kernel.
+**Prefer idiomatic Linux designs.** For kernel changes, follow Linux subsystem conventions and standard kernel helpers (especially in core subsystems like `mm/`). Prefer existing kernel interfaces and shared drivers, respect subsystem ownership, keep upstream and downstream history cleanly separated (no already-upstream cherry-picks), and organize orthogonal work into clean, independent subsystem patch series suitable for upstream submission.
 
 ## Hard rules
 

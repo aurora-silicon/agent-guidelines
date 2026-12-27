@@ -37,6 +37,8 @@ To deviate from this section you need a hardware reason, stated in the PR.
 ## 3. Commits
 
 - One logical change per commit. Refactors and behaviour changes are separate commits.
+- **No already-upstream cherry-picks in downstream history.** Never carry cherry-picks of commits that are already upstream in the base kernel release; what is upstream and what is strictly downstream must remain immediately obvious.
+- **Independent, clean subsystem series.** Separate orthogonal kernel changes into focused subsystem series (for example, keeping `execmem` separate from `subpage` in `mm/`), and invest dedicated cleanup and rebase passes per subsystem so history stays minimal and reviewable for upstreaming instead of accumulating tangled merges and ad-hoc cherry-picks.
 - Plain, descriptive subject. The message explains the code and its testing, not internal process, reviews or holds.
 - Build hardware values from named, commented fields. No bare hex that only makes sense because it matches an Apple firmware word ([`ip-and-tainted-data.md`](ip-and-tainted-data.md)).
 - **Hard rule: human identity only.** Every commit has a `Signed-off-by` (DCO) from the human responsible. Agents never co-author, sign off or co-commit: no `Co-Authored-By`, no agent `Signed-off-by`, no `Assisted-by`, no session trailers. PR text carries no AI attribution either ([`pr-structure.md`](pr-structure.md)).
