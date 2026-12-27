@@ -29,9 +29,10 @@ The change works on every Mac that has the hardware.
 ## Idiomatic Linux kernel design (default)
 
 - Study comparable upstream drivers before introducing new mechanisms.
-- Prefer established subsystem interfaces over private infrastructure.
+- Prefer established subsystem interfaces and standard kernel helpers over private infrastructure or ad-hoc expressions (for example, `PAGE_ALIGN(vm_len) >> PAGE_SHIFT` rather than `(vm_len >> PAGE_SHIFT) + !!offset_in_page(vm_len)`).
+- Do not introduce local convenience macros for patterns already covered by standard helpers plus brief boilerplate; extra local helpers add review and maintenance burden for upstream subsystem maintainers, especially in core code such as `mm/`.
 - Keep hardware-specific operations in the appropriate provider driver. Describe wiring and capabilities through standard device-tree bindings.
-- Choose the simplest implementation that meets demonstrated correctness, reliability and performance requirements.
+- Choose the simplest implementation that meets demonstrated correctness, reliability and performance requirements, and treat code cleanup and upstreamability as first-class work alongside functionality.
 - Explain departures from established conventions, including hardware constraints or measured performance benefits.
 
 ## No hacks (hard)
