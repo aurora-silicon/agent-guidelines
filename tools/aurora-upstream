@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""Compare committed Linux trees without changing the checkout or fetching."""
+import argparse
+import os
+import re
+import subprocess
+import sys
+from collections import defaultdict
+
+
+def git(*args, data=None):
+    return subprocess.run(
+        ['git', '--no-pager', '--no-lazy-fetch', '--literal-pathspecs', *args],
+        env=dict(os.environ, GIT_OPTIONAL_LOCKS='0'),
+        input=data, stdout=subprocess.PIPE, check=True,
+    ).stdout
+
+
+def commit(ref):
+    return git('rev-parse', '--verify', '--end-of-options', ref + '^{commit}').strip().decode()
+
+
+def diff(before, after, *options, paths=()):
+    return git('diff', '--no-ext-diff', '--no-textconv', '--no-renames',
+               *options, before, after, '--', *paths)
+
+
+def history(before, after, paths):
+    return git('log', '--no-merges', '--format=%H', before + '..' + after,
+               '--', *paths).decode().splitlines()
+
+
+def patch_ids(revs):
+    """Compare entire patches even when the path argument selected a commit."""
+    matches = defaultdict(list)
+    if revs:
+        patches = git('show', '--no-ext-diff', '--no-textconv', '--no-renames',
+                      '--format=commit %H', '--no-color', '--patch', '--stdin',
+                      data=('\n'.join(revs) + '\n').encode())
+        for line in git('patch-id', '--stable', data=patches).decode().splitlines():
+            patch, sha = line.split()
+            matches[patch].append(sha)
+    return matches
+
+
+def imports(base, head, paths, since):
+    local = history(base, head, paths)
+    other = history(since, base, paths) if since else []
+    print(f'Non-merge commits touching selected paths: {len(local)} downstream')
+    if since:
+        print(f'Upstream comparison: {since}..{base} ({len(other)} commits)')
+    if git('rev-parse', '--is-shallow-repository').strip() == b'true':
+        print('Shallow checkout. History and matches may be incomplete.')
+    print('Candidates only. Check the tree diff for reverts and superseding changes.')
+    sources = {}
+    messages = git('log', '--no-merges', '-z', '--format=%H%n%B',
+                   base + '..' + head, '--', *paths)
+    for record in messages.decode(errors='replace').rstrip('\0').split('\0'):
+        if not record:
+            continue
+        sha, message = record.split('\n', 1)
+        refs = re.findall(r'(?im)^(?:\(cherry picked from commit |commit )'
+                          r'([0-9a-f]{7,64})(?:\)| upstream\.?)\s*$', message)
+        if refs:
+            sources[sha] = ','.join(refs)
+    # Bound memory when a subsystem has long history.
+    ids = defaultdict(list)
+    for group in (local, other):
+        for offset in range(0, len(group), 64):
+            for patch, shas in patch_ids(group[offset:offset+64]).items():
+                ids[patch].extend(shas)
+    hints = {}
+    local_set = set(local)
+    for group in ids.values():
+        if len(group) < 2:
+            continue
+        for sha in group:
+            if sha in local_set:
+                hints[sha] = [('downstream' if peer in local_set else 'upstream')
+                              + '=' + peer[:12] for peer in group if peer != sha]
+    for sha in local:
+        if sha in sources or sha in hints:
+            items = ['source=' + sources[sha]] if sha in sources else []
+            print(sha[:12], *items, *hints.get(sha, []))
+    print(f'Source markers: {len(sources)}. Downstream commits with matching patches: {len(hints)}.')
+    sys.stdout.flush()
+    sys.stdout.buffer.write(diff(base, head, '--stat', paths=paths))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--base', default=os.getenv('AURORA_UPSTREAM_BASE'),
+                        help='upstream commit or tag (default AURORA_UPSTREAM_BASE)')
+    commands = parser.add_subparsers(dest='command', required=True)
+    for name, help_text in [('diff', 'net diff from upstream'),
+                            ('imports', 'source markers and identical patch candidates')]:
+        sub = commands.add_parser(name, help=help_text)
+        sub.add_argument('--head', default='HEAD')
+        if name == 'imports':
+            sub.add_argument('--since', help='also compare upstream commits after this ref through base')
+        sub.add_argument('paths', nargs='+', help='literal paths relative to current directory')
+    review = commands.add_parser('review', help='commit or series and upstream context')
+    review.add_argument('head', nargs='?', default='HEAD')
+    review.add_argument('--target', help='PR target (default first parent of head)')
+    args = parser.parse_args()
+    if not args.base:
+        parser.error('specify --base or set AURORA_UPSTREAM_BASE to the upstream release')
+    base, head = commit(args.base), commit(args.head)
+    print(f'Upstream {base}\nHead {head}', flush=True)
+    if args.command == 'diff':
+        sys.stdout.buffer.write(diff(base, head, paths=args.paths))
+    elif args.command == 'imports':
+        imports(base, head, args.paths, commit(args.since) if args.since else None)
+    else:
+        start = (git('merge-base', commit(args.target), head).strip().decode()
+                 if args.target else commit(head + '^1'))
+        os.chdir(os.fsdecode(git('rev-parse', '--show-toplevel').rstrip(b'\n')))
+        paths = diff(start, head, '--name-only', '-z').rstrip(b'\0').split(b'\0')
+        if not paths[0]:
+            print('No changed paths.')
+            return
+        print(f'Proposed changes since {start}', flush=True)
+        sys.stdout.buffer.write(git('log', '--reverse', '--oneline', '--no-merges',
+                                    start + '..' + head, '--'))
+        sys.stdout.buffer.write(diff(start, head, '--stat'))
+        print('Net changes from upstream in the same files', flush=True)
+        for offset in range(0, len(paths), 250):
+            sys.stdout.buffer.write(diff(base, head, '--stat', paths=paths[offset:offset+250]))
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except BrokenPipeError:
+        sys.stdout = None
+    except subprocess.CalledProcessError as error:
+        sys.exit(error.returncode)
