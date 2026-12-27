@@ -46,7 +46,10 @@ git -C "$TRIAL" diff --cached --name-only -z |
    tables and handles entry, faults, EFI, vDSO, kexec and hibernation.
    Review these together before enabling the feature.
 4. **BPF** sizes the JIT limit from the pool.
-5. **Documentation** describes the interface and boot contract.
+5. **Documentation** describes the interface and boot contract. The pinned
+   text on crash kernels is stale. It says the reservation is skipped and
+   both types of kexec are refused. The extracted code retains the reservation
+   and supports crash handoff to CPU 0 while refusing ordinary kexec.
 
 The combined delta spans 26 files (+1972, -9). Thirteen match the Aurora
 blobs exactly, including the generic allocator and architecture verifier.
