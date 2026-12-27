@@ -2,10 +2,13 @@
 
 ## Apple Neural Engine (ANE)
 
-- **`T8112` (M2) on a 27.2 stub cannot run the 13.5 BIA firmware:** iBoot 27.2 latches `RVBAR` at `0x800000000` (vs `0x10000000000` on 13.5), and the 27.2 BIA image is a new 3-segment firmware generation; starting the 13.5 pin times out `fw_start: poll A` until reboot. `ane_t6021` sets `suppress_bind_attrs`, so re-probe via `modprobe -r`/`modprobe` rather than sysfs (hardware trace `20261123-j473-ane-272stub`; 2026-11-23).
+- **`T8112` (M2) on a 27.2 stub cannot run the 13.5 BIA firmware:** starting the 13.5 firmware pin times out `fw_start: poll A` until reboot. `ane_t6021` sets `suppress_bind_attrs`, so re-probe via `modprobe -r`/`modprobe` rather than sysfs (hardware trace `20261123-j473-ane-272stub`; 2026-11-23).
 - **`T8132` (M4) ANE on 27.2 needs per-board preload digests and CLPC floors:** H16 selects the 27.2 build by preload sizes (`TEXT 0xbc000`, `DATA 0x2b0000`), but the digest covers board data so each `T8132` board needs its own profile (`J713` in `linux#2630`). Engine throughput follows P-cluster (`cluster1`) and DCS/fabric CLPC floors (`linux#2671`, cutting idle MobileNet latency 2x) (`linux#2630`, `linux#2671`; 2026-11-21).
 - **`T8132` (M4) ANE aborted-suspend quarantine:** if suspend aborts before `ane_sys` powers off, sub-block power cycles clear bit 31 (load strobe) on `AXI2AF` registers `+0x0..+0x38` while the lock stays set, wedging ANE until reboot; fixed in `linux#2707` via per-group strobe masks. Safe repro: `pm_test=devices` (`linux#2707`; 2026-11-22).
 - **`T8122` (M3) H15 ANE `RUN` wedges the SoC:** on `J615`, iBoot preloads `TEXT`/`DATA` even without a `pre-loaded` ADT property, and domains/RVBAR/DART/DAPF/mailbox setup succeeds, but asserting `RUN` hangs the SoC within ~0.1 s (hardware watchdog recovers in ~1 min) (`airs-ane` bring-up; 2026-11-21).
+- **`ane_t6021` cannot be unloaded once the ANE firmware CPU may run:** `rmmod` refuses ("module pinned while firmware CPU may run") on `J413` (13.5) and `J473` (27.2), and the module is not in the initramfs, so a module test is `updates/` + `depmod` + reboot (hardware observation; 2026-11-24).
+- **`J473` 27.2 H14 ANE EXECUTE:** the first Linux 27.2 EXECUTE was exact (elementwise add, 0 ulp), but repeated EXECUTEs still crash the firmware after a few runs (open) (`linux#2973`, `aura#482`, both open; 2026-11-24).
+- **`T6022` second ANE is disabled in DT:** the die-1 ANE and its DARTs are `status = "disabled"` in `t6022-peripherals.dtsi` (`linux` DT; 2026-12-01).
 
 ## Video decode (AVD) and encode (AVE)
 
@@ -16,6 +19,7 @@
 - **`apple-ave` and `apple-avd` cannot be runtime `rmmod`/`insmod`-swapped:** once firmware starts, re-probing fails with `-ENODEV` ("firmware data is not in its boot state"); test out-of-tree modules on a fresh one-shot boot with `modprobe.blacklist=apple_ave` (or `apple_avd`) (`apple-ave` / `apple-avd` testing; 2026-11-16).
 - **M3 (`T8122`) AVE DARTs require `ps_venc_sys`:** enabling AVE DART nodes without `power-domains = <&ps_venc_sys>` hangs boot silently before userspace (`linux#2644`, `aura#420`; 2026-11-21).
 - **GStreamer `v4l2h26Xenc` probe order:** GStreamer calls `ENUM_FMT(OUTPUT)` on a fresh fd before selecting a CAPTURE codec and sets profile controls before raw `S_FMT`; default the coded format to one that accepts all raw formats (HEVC for P010, `linux#2001`) and test encoder changes with a real GStreamer pipeline, not `v4l2-compliance` alone (`linux#2001`; 2026-11-15).
+- **`T602x` AVE has no driver match yet:** the M2 Pro/Max/Ultra encoder nodes stay disabled; review or test the open `linux#2374` (`T6021`) rather than duplicating it (`linux#2374`; 2026-11-25).
 
 ## Audio and speaker protection
 
@@ -23,3 +27,13 @@
 - **`[STALE]` Legacy `speakersafetyd` / Asahi audio stack:** removed from Aurora images and never used to take the speaker interlock; `speakerguardd` v2 is the sole speaker protection stack and upgrades fetch matching IPSW speaker data plus DT amp nodes (`AGENTS.md`, `fedora-aurora#590`, `alarm-aurora#504`; 2026-12-01).
 - **Mono-desktop `speakerguardd` v2 status:** unprefixed mono-amp ALSA `VSENSE Switch` handling landed in `speakerguardd#243`, but `AID2`/`AID6`/`AID12`/`AID26` remain refused by `parity.json` (`speakerguardd#138`); `AID25` (`J475`) passes (`speakerguardd#243`, `#138`; 2026-11-23).
 - **`K114`/`K116` `speakerguardd` v2 qualification:** `K116s`/`K116c` (`AID50`) passes `26B8125` parity at `speakerguardd` `51a0d09f` (`#306`); `K114s`/`K114c` (`AID49`) stays fail-closed on woofer stop-band cells near -67 dBFS (`speakerguardd#188`, `#306`; 2026-11-30).
+- **Low-window SIO protocol depends on the firmware, not the ADT:** M1/M2 low-window SIO runs a different protocol on 13.x and on 27.2 firmware with the same ADT; aura passes both table sets and the kernel picks by the protocol the SIO actually started (`aura#495`, `linux#3051`; 2026-11-24).
+- **DP-audio power domains off at probe cannot be held through s2idle:** genpd skips the noirq power-off only for a device on a wakeup path in a domain with `GENPD_FLAG_ACTIVE_WAKEUP`, and pmgr-pwrstate sets that flag only for domains on at probe. The DP-audio domain is off at probe on `J700`, `J316s` and `J616s` (a driver wakeup-path hold is a no-op there) and on at probe on `J473` (the hold works) (hardware observation; 2026-11-23).
+- **`J180d` speakers are disabled in the machine driver:** `macaudio_j180_cfg` in `sound/soc/apple/macaudio.c` leaves the Mac Pro speakers off (`linux` `macaudio.c`; 2026-12-01).
+- **`J616s` built-in mics:** they capture as `FLOAT_LE`, 3 channels, on `hw:0,0` (hardware observation; 2026-11-25).
+- **Never link anything to a `sgv2.sense.<board>` node:** `speakerguardd` v2 releases protection when a foreign link appears there. With a display attached the default sink is the monitor, so target `sgv2.voicing.<board>` by name; grant state is the `Speaker Protection` ALSA control (1 = granted) (hardware observation; 2026-11-25).
+- **Check the amp links before trusting a "granted" row:** before `speakerguardd#262` some boards' amps were never linked under v2 and granted streams drained silently; check `pw-link -l` and that the speaker PCM is `RUNNING` (`speakerguardd#262`; 2026-11-24).
+- **Fedora presets apply on first install only:** `%systemd_post` presets do not enable a new unit on Macs installed earlier; fedora-aurora uses a one-time `%triggerpostun` to apply the speaker-upgrade preset (`fedora-aurora#540`; 2026-11-26).
+- **`aurora-speaker-upgrade --revert` alone does not stick:** while the unit is enabled it switches back at boot; staying on v1 needs revert plus disable or mask (hardware observation; 2026-11-26).
+- **`J713` speakers have no V/I sense under `speakerguardd` v2:** they run open loop, and the v2 gate refuses them until its gate data has their playback rows (hardware observation; 2026-11-26).
+- **Audio row hygiene:** Fedora Workstation's `pipewire-config-raop` lists every AirPlay speaker on the LAN at volume 1.0, so disable `module.raop` per user for audio rows; for silent playback use `pw-cat -p --raw` from zeros (without `--raw` it plays nothing) (hardware observation; 2026-11-24).
